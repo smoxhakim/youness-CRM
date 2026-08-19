@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    /* Prevent iOS Safari from auto-zooming when focusing inputs < 16px */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+
+  /* Inputs must be >= 16px on mobile or iOS zooms the viewport on focus */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@layer components {
+  /* Mobile-first: every tappable control clears the 44px touch target minimum */
+  .touch-target {
+    @apply min-h-touch min-w-touch;
+  }
+
+  .btn-primary {
+    @apply touch-target inline-flex items-center justify-center rounded-xl bg-brand-600 px-5 font-semibold
+           text-white transition active:scale-[0.98] hover:bg-brand-700
+           disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+  }
+
+  .btn-secondary {
+    @apply touch-target inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white
+           px-5 font-semibold text-slate-700 transition active:scale-[0.98] hover:bg-slate-50;
+  }
+
+  .field {
+    @apply touch-target w-full rounded-xl border border-slate-300 bg-white px-4 text-slate-900
+           placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30;
+  }
+
+  .card {
+    @apply rounded-2xl border border-slate-200 bg-white p-4 shadow-sm;
+  }
+}

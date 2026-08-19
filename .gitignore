@@ -10,3 +10,7 @@ prisma/dev.db
 
 # scaffold archive
 *.zip
+.gstack/
+
+# typescript incremental build cache
+*.tsbuildinfo

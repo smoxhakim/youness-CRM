@@ -1,11 +1,14 @@
 # Development Roadmap Checklist
 
-## Milestone 1: Project setup & auth skeleton
-- [ ] Next.js + TS + Tailwind scaffold
-- [ ] Prisma schema: User, BusinessSettings
-- [ ] NextAuth credentials login + JWT session
-- [ ] Role-based middleware
-- [ ] Seed script for first Super Admin
+## Milestone 1: Project setup & auth skeleton — DONE
+- [x] Next.js + TS + Tailwind scaffold
+- [x] Prisma schema: User, BusinessSettings (full schema migrated)
+- [x] NextAuth credentials login + JWT session
+- [x] Role-based middleware
+- [x] Seed script for first Super Admin (idempotent)
+- [x] Typed AuthError + `requireAdmin`/`scopeToOwner` guards in `authz.ts`
+- [x] Deactivated accounts lose access immediately (status re-checked server-side)
+- [x] Login rate limiting + activity log entry on login
 
 ## Milestone 2: Employee management
 - [ ] Employee CRUD (create/edit/list/detail)

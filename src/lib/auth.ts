@@ -4,7 +4,7 @@ import bcrypt from 'bcrypt';
 import { z } from 'zod';
 import { prisma } from './prisma';
 import { logActivity } from './activity';
-import { rateLimit } from './rateLimit';
+import { checkRateLimit, recordFailure, resetRateLimit } from './rateLimit';
 
 const credentialsSchema = z.object({
   email: z.string().email(),
@@ -18,7 +18,12 @@ const credentialsSchema = z.object({
  */
 const DUMMY_HASH = '$2b$10$CwTycUXWue0Thq9StjUM0uJ8W7dGZ0Nl0V0mQ4nq1sV1yQ7Z1YQzO';
 
+// Per IP+email: stops one machine grinding one account.
 const LOGIN_ATTEMPT_LIMIT = 10;
+// Per email regardless of source IP. X-Forwarded-For is client-supplied, so an
+// attacker rotating that header would otherwise get unlimited attempts against
+// a single account. Set higher so shared office IPs are not the binding limit.
+const LOGIN_ACCOUNT_LIMIT = 30;
 const LOGIN_WINDOW_MS = 10 * 60 * 1000;
 
 export const authOptions: NextAuthOptions = {
@@ -42,25 +47,37 @@ export const authOptions: NextAuthOptions = {
 
         const email = parsed.data.email.trim().toLowerCase();
 
-        // Limit per IP+email so one attacker cannot grind a single account,
-        // and a shared office IP cannot lock every employee out at once.
         const ip =
           (req?.headers?.['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() ||
           'unknown';
-        const limited = rateLimit(`login:${ip}:${email}`, LOGIN_ATTEMPT_LIMIT, LOGIN_WINDOW_MS);
+        const ipKey = `login:${ip}:${email}`;
+        const accountKey = `login:${email}`;
+
+        const ipLimit = checkRateLimit(ipKey, LOGIN_ATTEMPT_LIMIT);
+        const limited = ipLimit.ok ? checkRateLimit(accountKey, LOGIN_ACCOUNT_LIMIT) : ipLimit;
+
         if (!limited.ok) {
           throw new Error(`Too many attempts. Try again in ${limited.retryAfterSec}s.`);
         }
+
+        const failAttempt = () => {
+          recordFailure(ipKey, LOGIN_WINDOW_MS);
+          recordFailure(accountKey, LOGIN_WINDOW_MS);
+        };
 
         const user = await prisma.user.findUnique({ where: { email } });
 
         if (!user) {
           await bcrypt.compare(parsed.data.password, DUMMY_HASH);
+          failAttempt();
           return null;
         }
 
         const passwordValid = await bcrypt.compare(parsed.data.password, user.passwordHash);
-        if (!passwordValid) return null;
+        if (!passwordValid) {
+          failAttempt();
+          return null;
+        }
 
         // PRD: deactivating an employee blocks login but retains all their history.
         // Checked after the password so a deactivated account is not revealed to
@@ -68,6 +85,10 @@ export const authOptions: NextAuthOptions = {
         if (user.status === 'INACTIVE') {
           throw new Error('This account has been deactivated. Contact your administrator.');
         }
+
+        // Successful sign-in clears the counters so normal use never accumulates.
+        resetRateLimit(ipKey);
+        resetRateLimit(accountKey);
 
         await logActivity({
           userId: user.id,

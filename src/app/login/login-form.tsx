@@ -4,10 +4,24 @@ import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 
+/**
+ * `callbackUrl` comes from the query string, so it is attacker-controlled: a
+ * crafted /login?callbackUrl=https://evil.example link would bounce the user
+ * off-site the moment they sign in, with the login itself looking genuine.
+ * Only same-origin relative paths are allowed through.
+ */
+function safeCallbackUrl(raw: string | null): string {
+  if (!raw) return '/';
+  // '//host' is protocol-relative and '/\host' is normalised to it by browsers;
+  // both leave the origin despite starting with a slash.
+  if (!raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\')) return '/';
+  return raw;
+}
+
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get('callbackUrl') ?? '/';
+  const callbackUrl = safeCallbackUrl(searchParams.get('callbackUrl'));
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

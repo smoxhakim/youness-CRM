@@ -63,8 +63,12 @@ export const config = {
      * Protect everything except:
      *  - /api/auth/*   NextAuth's own endpoints (login must be reachable)
      *  - /login        the sign-in page
+     *
+     * The exclusions are anchored so they match those routes only. A bare
+     * `login` prefix would also exempt a future /login-help or /logins route
+     * from every check in here.
      *  - static assets and metadata files
      */
-    '/((?!api/auth|login|_next/static|_next/image|favicon.ico|robots.txt|manifest.webmanifest).*)'
+    '/((?!api/auth/|login$|login\\?|_next/static|_next/image|favicon.ico|robots.txt|manifest.webmanifest).*)'
   ]
 };

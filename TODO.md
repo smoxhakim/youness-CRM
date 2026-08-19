@@ -10,11 +10,17 @@
 - [x] Deactivated accounts lose access immediately (status re-checked server-side)
 - [x] Login rate limiting + activity log entry on login
 
-## Milestone 2: Employee management
-- [ ] Employee CRUD (create/edit/list/detail)
-- [ ] Activate/deactivate endpoints
-- [ ] Reset-password endpoint
-- [ ] `authz.ts` fixed-role helper wired into all routes
+## Milestone 2: Employee management — DONE
+- [x] Employee CRUD (create/edit/list/detail)
+- [x] Activate/deactivate endpoints (idempotent)
+- [x] Reset-password endpoint
+- [x] `authz.ts` fixed-role helper wired into all routes
+- [x] Privilege escalation blocked: role is never accepted from the client
+- [x] Super Admin accounts cannot be managed via /api/employees (self-lockout guard)
+- [x] Every mutation writes an ActivityLog entry in the same transaction
+
+Known limit (deliberate, v1): resetting a password does not end sessions the
+employee already holds. Deactivation is the immediate-revocation path.
 
 ## Milestone 3: Product & inventory catalog
 - [ ] Product + ProductVariant CRUD

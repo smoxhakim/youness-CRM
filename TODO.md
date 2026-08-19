@@ -22,12 +22,17 @@
 Known limit (deliberate, v1): resetting a password does not end sessions the
 employee already holds. Deactivation is the immediate-revocation path.
 
-## Milestone 3: Product & inventory catalog
-- [ ] Product + ProductVariant CRUD
-- [ ] Image upload to Vercel Blob
-- [ ] `/api/inventory` list with computed stock status
-- [ ] Add-stock / adjust-stock endpoints
-- [ ] StockMovement log + list view
+## Milestone 3: Product & inventory catalog — DONE
+- [x] Product + ProductVariant CRUD (archive, never hard-delete)
+- [x] Image upload (Vercel Blob in prod, public/uploads locally)
+- [x] `/api/inventory` list with computed stock status + ?lowStock=true
+- [x] Add-stock / adjust-stock endpoints (reason required on adjustments)
+- [x] StockMovement log + list view, filterable by type
+- [x] Stock changes are atomic and cannot go negative (verified under
+      10 concurrent writes); the ledger reconciles against actual stock
+
+Note: money crosses the API as fixed 2dp strings, never JS numbers, so the
+Decimal columns are not undone by float drift on the way to the browser.
 
 ## Milestone 4: Customer CRM
 - [ ] Customer CRUD + search

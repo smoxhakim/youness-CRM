@@ -14,3 +14,6 @@ prisma/dev.db
 
 # typescript incremental build cache
 *.tsbuildinfo
+
+# locally-stored product images (Vercel Blob in production)
+public/uploads

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
+import { stockStatus } from '@/lib/stock';
 
 export const metadata = { title: 'Dashboard — Wholesale CRM' };
 
@@ -18,10 +19,21 @@ function MetricCard({ label, hint }: { label: string; hint: string }) {
 
 export default async function AdminDashboardPage() {
   // Auth is enforced by the admin layout that wraps this page.
-  const [activeEmployees, inactiveEmployees] = await Promise.all([
+  const [activeEmployees, inactiveEmployees, productCount, variants] = await Promise.all([
     prisma.user.count({ where: { role: 'EMPLOYEE', status: 'ACTIVE' } }),
-    prisma.user.count({ where: { role: 'EMPLOYEE', status: 'INACTIVE' } })
+    prisma.user.count({ where: { role: 'EMPLOYEE', status: 'INACTIVE' } }),
+    prisma.product.count({ where: { status: 'ACTIVE' } }),
+    prisma.productVariant.findMany({
+      where: { product: { status: 'ACTIVE' } },
+      select: { currentStock: true, product: { select: { minStockLevel: true } } }
+    })
   ]);
+
+  // Low stock compares two columns, which Prisma cannot express in a where
+  // clause, so the tally happens here. Same rule as /api/inventory.
+  const needsRestock = variants.filter(
+    (v) => stockStatus(v.currentStock, v.product.minStockLevel) !== 'IN_STOCK'
+  ).length;
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 p-4">
@@ -30,10 +42,28 @@ export default async function AdminDashboardPage() {
         <p className="mt-1 text-sm text-slate-500">Business overview, last 30 days.</p>
       </div>
 
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <MetricCard label="Today's revenue" hint="Milestone 7" />
         <MetricCard label="Today's sales" hint="Milestone 7" />
-        <MetricCard label="Low stock" hint="Milestone 3" />
+        <Link href="/admin/inventory?lowStock=true" className="card transition hover:border-brand-300">
+          <p className="text-sm font-medium text-slate-500">Needs restocking</p>
+          <p
+            className={`mt-1 text-2xl font-bold tabular-nums ${
+              needsRestock > 0 ? 'text-amber-600' : 'text-slate-900'
+            }`}
+          >
+            {needsRestock}
+          </p>
+          <p className="mt-1 text-xs text-slate-400">
+            of {variants.length} {variants.length === 1 ? 'variant' : 'variants'}
+          </p>
+        </Link>
+
+        <Link href="/admin/products" className="card transition hover:border-brand-300">
+          <p className="text-sm font-medium text-slate-500">Products</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{productCount}</p>
+          <p className="mt-1 text-xs text-slate-400">Active catalogue</p>
+        </Link>
 
         <Link href="/admin/employees" className="card transition hover:border-brand-300">
           <p className="text-sm font-medium text-slate-500">Active employees</p>
@@ -56,8 +86,8 @@ export default async function AdminDashboardPage() {
           <li className="flex items-center gap-2 text-slate-700">
             <span aria-hidden className="text-green-600">✓</span> Employee management
           </li>
-          <li className="flex items-center gap-2 text-slate-400">
-            <span aria-hidden>○</span> Products &amp; inventory
+          <li className="flex items-center gap-2 text-slate-700">
+            <span aria-hidden className="text-green-600">✓</span> Products &amp; inventory
           </li>
           <li className="flex items-center gap-2 text-slate-400">
             <span aria-hidden>○</span> Customers

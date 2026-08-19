@@ -46,3 +46,59 @@ export type Employee = {
   status: 'ACTIVE' | 'INACTIVE';
   createdAt: string;
 };
+
+export type StockStatusValue = 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
+
+export type Variant = {
+  id: string;
+  variantLabel: string;
+  currentStock: number;
+  status: StockStatusValue;
+};
+
+export type Product = {
+  id: string;
+  name: string;
+  sku: string;
+  category: string;
+  description: string | null;
+  imageUrl: string | null;
+  unitPrice: string;
+  wholesalePrice: string;
+  minStockLevel: number;
+  status: 'ACTIVE' | 'ARCHIVED';
+  createdAt: string;
+  variants: Variant[];
+  totalStock: number;
+};
+
+export type InventoryRow = {
+  variantId: string;
+  variantLabel: string;
+  currentStock: number;
+  status: StockStatusValue;
+  productId: string;
+  productName: string;
+  sku: string;
+  category: string;
+  imageUrl: string | null;
+  unitPrice: string;
+  wholesalePrice: string;
+  minStockLevel: number;
+  productStatus: 'ACTIVE' | 'ARCHIVED';
+};
+
+export type StockMovement = {
+  id: string;
+  type: 'ADD' | 'SALE' | 'ADJUSTMENT' | 'RETURN';
+  quantityChange: number;
+  reason: string | null;
+  referenceSaleId: string | null;
+  createdAt: string;
+  variantId: string;
+  variantLabel: string;
+  productId: string;
+  productName: string;
+  sku: string;
+  performedBy: string;
+};

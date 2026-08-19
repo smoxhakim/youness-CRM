@@ -34,9 +34,15 @@ employee already holds. Deactivation is the immediate-revocation path.
 Note: money crosses the API as fixed 2dp strings, never JS numbers, so the
 Decimal columns are not undone by float drift on the way to the browser.
 
-## Milestone 4: Customer CRM
-- [ ] Customer CRUD + search
-- [ ] Purchase-history section on detail page
+## Milestone 4: Customer CRM — DONE
+- [x] Customer create / search / edit (no delete: history must survive)
+- [x] Search across name, phone, shop and city
+- [x] Purchase-history section on detail page (empty until Milestone 5)
+- [x] Employees can view/create/edit customers per the PRD permission set
+- [x] Cached totalPurchases / lastPurchaseAt are server-owned; a client
+      cannot set them (strict schemas reject the keys)
+- [x] Duplicate phone numbers surface existing matches instead of being
+      blocked, so a real second shop on one number is still possible
 
 ## Milestone 5: Sales flow (core wedge)
 - [ ] Mobile New Sale UI (type -> product -> cart -> customer -> confirm)

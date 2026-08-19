@@ -19,10 +19,11 @@ function MetricCard({ label, hint }: { label: string; hint: string }) {
 
 export default async function AdminDashboardPage() {
   // Auth is enforced by the admin layout that wraps this page.
-  const [activeEmployees, inactiveEmployees, productCount, variants] = await Promise.all([
+  const [activeEmployees, inactiveEmployees, productCount, customerCount, variants] = await Promise.all([
     prisma.user.count({ where: { role: 'EMPLOYEE', status: 'ACTIVE' } }),
     prisma.user.count({ where: { role: 'EMPLOYEE', status: 'INACTIVE' } }),
     prisma.product.count({ where: { status: 'ACTIVE' } }),
+    prisma.customer.count(),
     prisma.productVariant.findMany({
       where: { product: { status: 'ACTIVE' } },
       select: { currentStock: true, product: { select: { minStockLevel: true } } }
@@ -65,6 +66,12 @@ export default async function AdminDashboardPage() {
           <p className="mt-1 text-xs text-slate-400">Active catalogue</p>
         </Link>
 
+        <Link href="/admin/customers" className="card transition hover:border-brand-300">
+          <p className="text-sm font-medium text-slate-500">Customers</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{customerCount}</p>
+          <p className="mt-1 text-xs text-slate-400">Unit &amp; wholesale</p>
+        </Link>
+
         <Link href="/admin/employees" className="card transition hover:border-brand-300">
           <p className="text-sm font-medium text-slate-500">Active employees</p>
           <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{activeEmployees}</p>
@@ -89,8 +96,8 @@ export default async function AdminDashboardPage() {
           <li className="flex items-center gap-2 text-slate-700">
             <span aria-hidden className="text-green-600">✓</span> Products &amp; inventory
           </li>
-          <li className="flex items-center gap-2 text-slate-400">
-            <span aria-hidden>○</span> Customers
+          <li className="flex items-center gap-2 text-slate-700">
+            <span aria-hidden className="text-green-600">✓</span> Customers
           </li>
           <li className="flex items-center gap-2 text-slate-400">
             <span aria-hidden>○</span> Sales &amp; invoices

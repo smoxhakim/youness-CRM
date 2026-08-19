@@ -16,6 +16,20 @@ const ADMIN_API_PREFIXES = [
   '/api/stock-movements'
 ];
 
+/**
+ * Employee-only screens, and where a Super Admin should go instead.
+ *
+ * Without this an admin who lands on an employee route (browser back button
+ * after switching accounts, a restored tab, a bookmark) renders inside the
+ * employee shell with no way back to the admin area but signing out.
+ */
+const EMPLOYEE_ONLY_ROUTES: Array<{ match: RegExp; redirect: (pathname: string) => string }> = [
+  // Keep the record they were looking at, just show it in the admin view.
+  { match: /^\/sales(\/.*)?$/, redirect: (pathname) => `/admin${pathname}` },
+  { match: /^\/products(\/.*)?$/, redirect: (pathname) => `/admin${pathname}` },
+  { match: /^\/(home|new-sale|profile)$/, redirect: () => '/admin' }
+];
+
 function jsonError(status: number, code: string, message: string) {
   return NextResponse.json({ error: message, code }, { status });
 }
@@ -39,6 +53,13 @@ export default withAuth(
 
     if (pathname.startsWith('/admin') && !isSuperAdmin) {
       return NextResponse.redirect(new URL('/', req.url));
+    }
+
+    if (isSuperAdmin && !isApi) {
+      const employeeRoute = EMPLOYEE_ONLY_ROUTES.find((route) => route.match.test(pathname));
+      if (employeeRoute) {
+        return NextResponse.redirect(new URL(employeeRoute.redirect(pathname), req.url));
+      }
     }
 
     if (isApi && !isSuperAdmin && ADMIN_API_PREFIXES.some((p) => pathname.startsWith(p))) {

@@ -26,7 +26,7 @@ src/middleware.ts role-based route protection
 3. `npm run db:up` — starts Postgres 16 in Docker (see `docker-compose.yml`)
 4. `npm run prisma:migrate` — creates tables
 5. `npm run prisma:seed` — creates the first Super Admin (see `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`)
-6. `npm run dev` — http://localhost:3001
+6. `npm run dev` — http://localhost:3000
 
 `BLOB_READ_WRITE_TOKEN` is not needed until Milestone 3 (product images).
 
@@ -40,8 +40,9 @@ only `DATABASE_URL` differs between environments.
 | `npm run db:down` | Stop it |
 | `npm run db:studio` | Browse the data in Prisma Studio |
 
-The dev server is pinned to port **3001** because `NEXTAUTH_URL` must match the
-origin exactly. Change both together if you move it.
+`NEXTAUTH_URL` must match the origin the app is served from. `next dev` uses
+:3000; if that port is busy Next falls back to :3001 and login will fail until
+you update `NEXTAUTH_URL` to match (or free :3000).
 
 ## Notes for the next dev
 - This is a **skeleton**: routes/components have signatures + TODOs, not full logic.

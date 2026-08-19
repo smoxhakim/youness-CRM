@@ -1,0 +1,179 @@
+// Data model per ARCHITECTURE.md
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  EMPLOYEE
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum ProductStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum MovementType {
+  ADD
+  SALE
+  ADJUSTMENT
+  RETURN
+}
+
+enum SaleType {
+  UNIT
+  WHOLESALE
+}
+
+enum SaleStatus {
+  COMPLETED
+}
+
+model User {
+  id            String         @id @default(uuid())
+  name          String
+  email         String         @unique
+  phone         String?
+  passwordHash  String
+  role          UserRole
+  status        UserStatus     @default(ACTIVE)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  sales         Sale[]
+  stockMovements StockMovement[]
+  activityLogs  ActivityLog[]
+}
+
+model Product {
+  id             String         @id @default(uuid())
+  name           String
+  sku            String         @unique
+  category       String
+  description    String?
+  imageUrl       String?
+  unitPrice      Decimal
+  wholesalePrice Decimal
+  minStockLevel  Int            @default(0)
+  status         ProductStatus  @default(ACTIVE)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  variants       ProductVariant[]
+  saleItems      SaleItem[]
+
+  @@index([category])
+}
+
+model ProductVariant {
+  id            String   @id @default(uuid())
+  productId     String
+  product       Product  @relation(fields: [productId], references: [id])
+  variantLabel  String
+  currentStock  Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  stockMovements StockMovement[]
+  saleItems     SaleItem[]
+
+  @@unique([productId, variantLabel])
+  // TODO: derived status (IN_STOCK/LOW_STOCK/OUT_OF_STOCK) computed in app layer, not stored
+}
+
+model StockMovement {
+  id                String        @id @default(uuid())
+  variantId         String
+  variant           ProductVariant @relation(fields: [variantId], references: [id])
+  type              MovementType
+  quantityChange    Int
+  reason            String?
+  referenceSaleId   String?
+  referenceSale     Sale?         @relation(fields: [referenceSaleId], references: [id])
+  performedByUserId String
+  performedBy       User          @relation(fields: [performedByUserId], references: [id])
+  createdAt         DateTime      @default(now())
+}
+
+model Customer {
+  id             String    @id @default(uuid())
+  name           String
+  phone          String
+  businessName   String?
+  city           String?
+  totalPurchases Decimal   @default(0)
+  lastPurchaseAt DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  sales          Sale[]
+}
+
+model Sale {
+  id            String          @id @default(uuid())
+  saleType      SaleType
+  customerId    String
+  customer      Customer        @relation(fields: [customerId], references: [id])
+  employeeId    String
+  employee      User            @relation(fields: [employeeId], references: [id])
+  subtotal      Decimal
+  discount      Decimal         @default(0)
+  total         Decimal
+  status        SaleStatus      @default(COMPLETED)
+  createdAt     DateTime        @default(now())
+  items         SaleItem[]
+  invoice       Invoice?
+  stockMovements StockMovement[]
+}
+
+model SaleItem {
+  id                String  @id @default(uuid())
+  saleId            String
+  sale              Sale    @relation(fields: [saleId], references: [id])
+  productId         String
+  product           Product @relation(fields: [productId], references: [id])
+  variantId         String
+  variant           ProductVariant @relation(fields: [variantId], references: [id])
+  quantity          Int
+  unitPriceApplied  Decimal
+  lineTotal         Decimal
+}
+
+model Invoice {
+  id            String   @id @default(uuid())
+  saleId        String   @unique
+  sale          Sale     @relation(fields: [saleId], references: [id])
+  invoiceNumber String   @unique
+  pdfUrl        String
+  generatedAt   DateTime @default(now())
+}
+
+model ActivityLog {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  action     String
+  module     String
+  objectType String?
+  objectId   String?
+  summary    String
+  createdAt  DateTime @default(now())
+}
+
+model BusinessSettings {
+  id                  Int     @id @default(1)
+  businessName        String
+  logoUrl             String?
+  address             String?
+  phone               String?
+  email               String?
+  taxInfo             String?
+  invoiceNumberPrefix String  @default("INV")
+  nextInvoiceSeq      Int     @default(1)
+}

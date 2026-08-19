@@ -1,0 +1,49 @@
+# Development Roadmap Checklist
+
+## Milestone 1: Project setup & auth skeleton
+- [ ] Next.js + TS + Tailwind scaffold
+- [ ] Prisma schema: User, BusinessSettings
+- [ ] NextAuth credentials login + JWT session
+- [ ] Role-based middleware
+- [ ] Seed script for first Super Admin
+
+## Milestone 2: Employee management
+- [ ] Employee CRUD (create/edit/list/detail)
+- [ ] Activate/deactivate endpoints
+- [ ] Reset-password endpoint
+- [ ] `authz.ts` fixed-role helper wired into all routes
+
+## Milestone 3: Product & inventory catalog
+- [ ] Product + ProductVariant CRUD
+- [ ] Image upload to Vercel Blob
+- [ ] `/api/inventory` list with computed stock status
+- [ ] Add-stock / adjust-stock endpoints
+- [ ] StockMovement log + list view
+
+## Milestone 4: Customer CRM
+- [ ] Customer CRUD + search
+- [ ] Purchase-history section on detail page
+
+## Milestone 5: Sales flow (core wedge)
+- [ ] Mobile New Sale UI (type -> product -> cart -> customer -> confirm)
+- [ ] Transactional `/api/sales` POST with row-locking stock deduction
+- [ ] Sales history list + detail
+- [ ] Concurrency test: reject duplicate sale on last unit
+
+## Milestone 6: Invoice generation
+- [ ] react-pdf invoice template
+- [ ] Atomic invoice-number sequencing
+- [ ] PDF upload to Blob
+- [ ] View/download UI + invoice list/filter
+
+## Milestone 7: Admin dashboard & activity log
+- [ ] `/api/dashboard/summary` queries + UI
+- [ ] Activity log feed UI
+- [ ] Confirm `logActivity()` on every mutation
+
+## Milestone 8: Mobile polish & rollout readiness
+- [ ] Bottom nav for employees
+- [ ] Responsive admin tables
+- [ ] Settings page (business info feeding invoice template)
+- [ ] Manual QA pass phone + desktop
+- [ ] Pilot business onboarding

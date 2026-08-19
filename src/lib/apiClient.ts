@@ -102,3 +102,24 @@ export type StockMovement = {
   sku: string;
   performedBy: string;
 };
+
+export type Customer = {
+  id: string;
+  name: string;
+  phone: string;
+  businessName: string | null;
+  city: string | null;
+  totalPurchases: string;
+  lastPurchaseAt: string | null;
+  createdAt: string;
+};
+
+export type CustomerSale = {
+  id: string;
+  saleType: 'UNIT' | 'WHOLESALE';
+  total: string;
+  itemCount: number;
+  employeeName: string;
+  invoiceNumber: string | null;
+  createdAt: string;
+};

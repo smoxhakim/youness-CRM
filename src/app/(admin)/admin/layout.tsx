@@ -10,6 +10,7 @@ const NAV = [
   { href: '/admin/products', label: 'Products' },
   { href: '/admin/inventory', label: 'Inventory' },
   { href: '/admin/stock-movements', label: 'Movements' },
+  { href: '/admin/customers', label: 'Customers' },
   { href: '/admin/employees', label: 'Employees' }
 ];
 
@@ -25,12 +26,15 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <AppHeader name={user.name} subtitle="Super Admin" />
 
       <nav className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-2">
+        <div className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="touch-target inline-flex items-center whitespace-nowrap px-3 text-sm font-medium text-slate-600 transition hover:text-slate-900"
+              // shrink-0 matters: without it the flex items compress their own
+              // padding on a narrow screen and the labels visually run together
+              // instead of scrolling.
+              className="touch-target inline-flex shrink-0 items-center whitespace-nowrap px-4 text-sm font-medium text-slate-600 transition hover:text-slate-900"
             >
               {item.label}
             </Link>

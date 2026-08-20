@@ -44,11 +44,19 @@ Decimal columns are not undone by float drift on the way to the browser.
 - [x] Duplicate phone numbers surface existing matches instead of being
       blocked, so a real second shop on one number is still possible
 
-## Milestone 5: Sales flow (core wedge)
-- [ ] Mobile New Sale UI (type -> product -> cart -> customer -> confirm)
-- [ ] Transactional `/api/sales` POST with row-locking stock deduction
-- [ ] Sales history list + detail
-- [ ] Concurrency test: reject duplicate sale on last unit
+## Milestone 5: Sales flow (core wedge) — DONE
+- [x] Mobile New Sale UI (type -> product -> cart -> customer -> confirm)
+- [x] Transactional `/api/sales` POST with row-locking stock deduction
+- [x] Sales history list + detail (employee sees own, admin sees all)
+- [x] Concurrency test: duplicate sale on the last unit rejected with 409,
+      stock landed on 0 and exactly one SaleItem row was written
+- [x] Prices and employeeId are server-derived; the request carries only
+      variant ids and quantities
+- [x] Employee bottom nav (Home / Sales / New Sale / Products / Profile)
+
+Not included, by design: discounts (PRD lists them as out of scope for v1)
+and the Invoice row, because Invoice.pdfUrl is non-nullable and the PDF is
+Milestone 6's job.
 
 ## Milestone 6: Invoice generation
 - [ ] react-pdf invoice template

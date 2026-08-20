@@ -1,25 +1,19 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { stockStatus } from '@/lib/stock';
+import { formatMoney } from '@/lib/money';
 
 export const metadata = { title: 'Dashboard — Wholesale CRM' };
 
 export const dynamic = 'force-dynamic';
 
-/** Placeholder metric card. Real numbers arrive with /api/dashboard/summary in Milestone 7. */
-function MetricCard({ label, hint }: { label: string; hint: string }) {
-  return (
-    <div className="card">
-      <p className="text-sm font-medium text-slate-500">{label}</p>
-      <p className="mt-1 text-2xl font-bold tabular-nums text-slate-300">—</p>
-      <p className="mt-1 text-xs text-slate-400">{hint}</p>
-    </div>
-  );
-}
-
 export default async function AdminDashboardPage() {
   // Auth is enforced by the admin layout that wraps this page.
-  const [activeEmployees, inactiveEmployees, productCount, customerCount, variants] = await Promise.all([
+  const startOfDay = new Date();
+  startOfDay.setHours(0, 0, 0, 0);
+
+  const [activeEmployees, inactiveEmployees, productCount, customerCount, variants, today] =
+    await Promise.all([
     prisma.user.count({ where: { role: 'EMPLOYEE', status: 'ACTIVE' } }),
     prisma.user.count({ where: { role: 'EMPLOYEE', status: 'INACTIVE' } }),
     prisma.product.count({ where: { status: 'ACTIVE' } }),
@@ -27,6 +21,11 @@ export default async function AdminDashboardPage() {
     prisma.productVariant.findMany({
       where: { product: { status: 'ACTIVE' } },
       select: { currentStock: true, product: { select: { minStockLevel: true } } }
+    }),
+    prisma.sale.aggregate({
+      where: { createdAt: { gte: startOfDay } },
+      _sum: { total: true },
+      _count: true
     })
   ]);
 
@@ -44,8 +43,19 @@ export default async function AdminDashboardPage() {
       </div>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <MetricCard label="Today's revenue" hint="Milestone 7" />
-        <MetricCard label="Today's sales" hint="Milestone 7" />
+        <Link href="/admin/sales" className="card transition hover:border-brand-300">
+          <p className="text-sm font-medium text-slate-500">Today&apos;s revenue</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
+            {formatMoney(today._sum.total ? today._sum.total.toFixed(2) : '0.00')}
+          </p>
+          <p className="mt-1 text-xs text-slate-400">Since midnight</p>
+        </Link>
+
+        <Link href="/admin/sales" className="card transition hover:border-brand-300">
+          <p className="text-sm font-medium text-slate-500">Today&apos;s sales</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{today._count}</p>
+          <p className="mt-1 text-xs text-slate-400">Transactions</p>
+        </Link>
         <Link href="/admin/inventory?lowStock=true" className="card transition hover:border-brand-300">
           <p className="text-sm font-medium text-slate-500">Needs restocking</p>
           <p
@@ -99,8 +109,11 @@ export default async function AdminDashboardPage() {
           <li className="flex items-center gap-2 text-slate-700">
             <span aria-hidden className="text-green-600">✓</span> Customers
           </li>
+          <li className="flex items-center gap-2 text-slate-700">
+            <span aria-hidden className="text-green-600">✓</span> Sales
+          </li>
           <li className="flex items-center gap-2 text-slate-400">
-            <span aria-hidden>○</span> Sales &amp; invoices
+            <span aria-hidden>○</span> Invoices
           </li>
         </ul>
       </section>

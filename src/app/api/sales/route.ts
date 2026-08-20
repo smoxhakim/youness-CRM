@@ -1,42 +1,95 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
+import { Prisma, type SaleType } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
 import { createSale } from '@/lib/saleEngine';
-// TODO: import getServerSession + authOptions, and scopeToOwner from '@/lib/authz'
+import {
+  requirePermission,
+  requireSession,
+  resolveEmployeeScope,
+  handleRouteError,
+  ApiError
+} from '@/lib/authz';
+import { SALE_INCLUDE, loadSale, serializeSale } from '@/lib/sales';
+import { createSaleSchema } from '@/lib/schemas/sale';
 
-const cartItemSchema = z.object({
-  productId: z.string().uuid(),
-  variantId: z.string().uuid(),
-  quantity: z.number().int().positive(),
-  unitPriceApplied: z.number().positive()
-});
-
-const createSaleSchema = z.object({
-  saleType: z.enum(['UNIT', 'WHOLESALE']),
-  customerId: z.string().uuid(),
-  items: z.array(cartItemSchema).min(1),
-  discount: z.number().nonnegative().optional()
-});
+export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
-  // TODO: get session, reject if unauthenticated
-  const body = await req.json();
-  const parsed = createSaleSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
-  }
-
   try {
-    // TODO: employeeId should come from session.userId, never from client body
-    const sale = await createSale({ ...parsed.data, employeeId: 'TODO' });
-    return NextResponse.json(sale, { status: 201 });
+    const session = await requirePermission('CREATE_SALE');
+
+    const body = await req.json().catch(() => {
+      throw ApiError.badRequest('Request body must be valid JSON.');
+    });
+    const data = createSaleSchema.parse(body);
+
+    const saleId = await createSale({
+      saleType: data.saleType,
+      customerId: data.customerId,
+      items: data.items,
+      // Never from the body: the sale belongs to whoever is signed in.
+      employeeId: session.userId
+    });
+
+    const sale = await loadSale(saleId);
+    return NextResponse.json({ sale: serializeSale(sale) }, { status: 201 });
   } catch (err) {
-    // TODO: distinguish 409 stock-conflict from 500 generic error
-    return NextResponse.json({ error: 'Sale failed' }, { status: 500 });
+    return handleRouteError(err);
   }
 }
 
 export async function GET(req: NextRequest) {
-  // TODO: parse ?employeeId=&saleType=&customerId=&from=&to=
-  // TODO: scopeToOwner — employees only see their own sales, admin sees all
-  return NextResponse.json({ sales: [] });
+  try {
+    const session = await requireSession();
+    const { searchParams } = req.nextUrl;
+
+    // Employees are pinned to their own sales no matter what the query asks for.
+    const employeeId = resolveEmployeeScope(session, searchParams.get('employeeId'));
+
+    const saleTypeParam = searchParams.get('saleType')?.trim();
+    if (saleTypeParam && saleTypeParam !== 'UNIT' && saleTypeParam !== 'WHOLESALE') {
+      throw ApiError.badRequest('saleType must be UNIT or WHOLESALE.');
+    }
+    const saleType = saleTypeParam as SaleType | undefined;
+
+    const customerId = searchParams.get('customerId')?.trim();
+
+    const parseDate = (value: string | null, label: string) => {
+      if (!value) return undefined;
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) throw ApiError.badRequest(`${label} is not a valid date.`);
+      return date;
+    };
+    const from = parseDate(searchParams.get('from'), 'from');
+    const to = parseDate(searchParams.get('to'), 'to');
+
+    const where: Prisma.SaleWhereInput = {
+      ...(employeeId ? { employeeId } : {}),
+      ...(saleType ? { saleType } : {}),
+      ...(customerId ? { customerId } : {}),
+      ...(from || to
+        ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } }
+        : {})
+    };
+
+    const [sales, aggregate] = await Promise.all([
+      prisma.sale.findMany({
+        where,
+        include: SALE_INCLUDE,
+        orderBy: { createdAt: 'desc' },
+        take: 100
+      }),
+      prisma.sale.aggregate({ where, _sum: { total: true }, _count: true })
+    ]);
+
+    return NextResponse.json({
+      sales: sales.map(serializeSale),
+      summary: {
+        count: aggregate._count,
+        total: aggregate._sum.total ? aggregate._sum.total.toFixed(2) : '0.00'
+      }
+    });
+  } catch (err) {
+    return handleRouteError(err);
+  }
 }

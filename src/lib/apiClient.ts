@@ -123,3 +123,31 @@ export type CustomerSale = {
   invoiceNumber: string | null;
   createdAt: string;
 };
+
+export type SaleItem = {
+  id: string;
+  productId: string;
+  productName: string;
+  sku: string;
+  variantId: string;
+  variantLabel: string;
+  quantity: number;
+  unitPriceApplied: string;
+  lineTotal: string;
+};
+
+export type Sale = {
+  id: string;
+  saleType: 'UNIT' | 'WHOLESALE';
+  status: 'COMPLETED';
+  subtotal: string;
+  discount: string;
+  total: string;
+  createdAt: string;
+  customer: { id: string; name: string; phone: string; businessName: string | null; city: string | null };
+  employee: { id: string; name: string };
+  invoice: { invoiceNumber: string; pdfUrl: string } | null;
+  items: SaleItem[];
+  itemCount: number;
+  unitCount: number;
+};

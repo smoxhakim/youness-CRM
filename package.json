@@ -13,7 +13,8 @@
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
     "db:studio": "prisma studio",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:check": "NEXT_BUILD_DIR=.next-verify next build"
   },
   "dependencies": {
     "next": "^14.2.0",

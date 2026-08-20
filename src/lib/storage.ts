@@ -65,3 +65,53 @@ export async function storeProductImage(file: File): Promise<StoredFile> {
 
   return { url: `/uploads/products/${filename}`, driver: 'local' };
 }
+
+/**
+ * Stores a rendered invoice PDF and returns its location.
+ *
+ * The returned URL is never handed to the browser. Invoices carry customer
+ * details and prices, and Vercel Blob only offers public URLs, so exposing one
+ * would make every invoice readable by anyone holding the link. The app streams
+ * PDFs through /api/invoices/:saleId/pdf instead, which checks the session
+ * first. This value is an internal storage pointer, not a share link.
+ */
+export async function storeInvoicePdf(pdf: Buffer, invoiceNumber: string): Promise<StoredFile> {
+  const filename = `${invoiceNumber}-${randomUUID().slice(0, 8)}.pdf`;
+
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    const { put } = await import('@vercel/blob');
+    const blob = await put(`invoices/${filename}`, pdf, {
+      access: 'public',
+      contentType: 'application/pdf'
+    });
+    return { url: blob.url, driver: 'vercel-blob' };
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    throw ApiError.badRequest(
+      'Invoice storage is not configured. Set BLOB_READ_WRITE_TOKEN to enable PDFs.'
+    );
+  }
+
+  const dir = path.join(process.cwd(), 'public', 'uploads', 'invoices');
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, filename), pdf);
+
+  return { url: `/uploads/invoices/${filename}`, driver: 'local' };
+}
+
+/** Reads a stored PDF back, whichever driver wrote it. */
+export async function readStoredPdf(url: string): Promise<Buffer | null> {
+  try {
+    if (url.startsWith('http')) {
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      return Buffer.from(await res.arrayBuffer());
+    }
+    const { readFile } = await import('fs/promises');
+    return await readFile(path.join(process.cwd(), 'public', url));
+  } catch {
+    // A missing or unreadable file is not fatal: the caller re-renders it.
+    return null;
+  }
+}

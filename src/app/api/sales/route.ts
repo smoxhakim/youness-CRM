@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Prisma, type SaleType } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { createSale } from '@/lib/saleEngine';
+import { generateAndStoreInvoicePdf } from '@/lib/invoice/generate';
 import {
   requirePermission,
   requireSession,
@@ -31,6 +32,16 @@ export async function POST(req: NextRequest) {
       employeeId: session.userId
     });
 
+    // The sale and its invoice number are already committed. Rendering the PDF
+    // is best effort from here: if it fails, the invoice still exists and the
+    // file is produced the first time someone opens it. Failing the request
+    // would tell the employee the sale did not happen, which would be a lie.
+    try {
+      await generateAndStoreInvoicePdf(saleId);
+    } catch (err) {
+      console.error('[sales] invoice PDF generation failed, will retry on view:', err);
+    }
+
     const sale = await loadSale(saleId);
     return NextResponse.json({ sale: serializeSale(sale) }, { status: 201 });
   } catch (err) {
@@ -53,6 +64,13 @@ export async function GET(req: NextRequest) {
     const saleType = saleTypeParam as SaleType | undefined;
 
     const customerId = searchParams.get('customerId')?.trim();
+    // Free-text search across the things a person actually remembers about a
+    // sale: its invoice number, or who it was for.
+    const q = searchParams.get('q')?.trim();
+    // The invoice screen asks for this: sales made before invoicing existed have
+    // no Invoice row, and listing them as "No invoice" with dead buttons is worse
+    // than leaving them out.
+    const hasInvoice = searchParams.get('hasInvoice') === 'true';
 
     const parseDate = (value: string | null, label: string) => {
       if (!value) return undefined;
@@ -67,6 +85,16 @@ export async function GET(req: NextRequest) {
       ...(employeeId ? { employeeId } : {}),
       ...(saleType ? { saleType } : {}),
       ...(customerId ? { customerId } : {}),
+      ...(hasInvoice ? { invoice: { isNot: null } } : {}),
+      ...(q
+        ? {
+            OR: [
+              { invoice: { invoiceNumber: { contains: q, mode: 'insensitive' } } },
+              { customer: { name: { contains: q, mode: 'insensitive' } } },
+              { customer: { businessName: { contains: q, mode: 'insensitive' } } }
+            ]
+          }
+        : {}),
       ...(from || to
         ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } }
         : {})

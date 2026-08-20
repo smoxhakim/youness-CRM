@@ -12,7 +12,9 @@ const NAV = [
   { href: '/admin/inventory', label: 'Inventory' },
   { href: '/admin/stock-movements', label: 'Movements' },
   { href: '/admin/customers', label: 'Customers' },
-  { href: '/admin/employees', label: 'Employees' }
+  { href: '/admin/invoices', label: 'Invoices' },
+  { href: '/admin/employees', label: 'Employees' },
+  { href: '/admin/settings', label: 'Settings' }
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

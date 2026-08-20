@@ -112,8 +112,8 @@ export default async function AdminDashboardPage() {
           <li className="flex items-center gap-2 text-slate-700">
             <span aria-hidden className="text-green-600">✓</span> Sales
           </li>
-          <li className="flex items-center gap-2 text-slate-400">
-            <span aria-hidden>○</span> Invoices
+          <li className="flex items-center gap-2 text-slate-700">
+            <span aria-hidden className="text-green-600">✓</span> Invoices
           </li>
         </ul>
       </section>

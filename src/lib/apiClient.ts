@@ -146,8 +146,26 @@ export type Sale = {
   createdAt: string;
   customer: { id: string; name: string; phone: string; businessName: string | null; city: string | null };
   employee: { id: string; name: string };
-  invoice: { invoiceNumber: string; pdfUrl: string } | null;
+  invoice: { invoiceNumber: string } | null;
   items: SaleItem[];
   itemCount: number;
   unitCount: number;
+};
+
+export type BusinessSettings = {
+  businessName: string;
+  logoUrl: string | null;
+  address: string | null;
+  phone: string | null;
+  email: string | null;
+  taxInfo: string | null;
+  invoiceNumberPrefix: string;
+  nextInvoiceSeq: number;
+};
+
+export type InvoiceMeta = {
+  invoiceNumber: string;
+  generatedAt: string;
+  ready: boolean;
+  downloadUrl: string;
 };

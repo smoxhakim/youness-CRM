@@ -6,7 +6,10 @@ import { toMoneyString } from './money';
 export const SALE_INCLUDE = {
   customer: { select: { id: true, name: true, phone: true, businessName: true, city: true } },
   employee: { select: { id: true, name: true } },
-  invoice: { select: { invoiceNumber: true, pdfUrl: true } },
+  // pdfUrl is deliberately NOT selected. It points at storage with no access
+  // control of its own, so it must never reach the browser; clients download
+  // through /api/invoices/:saleId/pdf, which checks the session first.
+  invoice: { select: { invoiceNumber: true } },
   items: {
     include: {
       product: { select: { id: true, name: true, sku: true } },
@@ -30,7 +33,6 @@ export function serializeSale(sale: SaleRecord) {
     createdAt: sale.createdAt.toISOString(),
     customer: sale.customer,
     employee: sale.employee,
-    // Populated from Milestone 6 onward; null means the PDF does not exist yet.
     invoice: sale.invoice,
     items: sale.items.map((item) => ({
       id: item.id,

@@ -58,11 +58,25 @@ Not included, by design: discounts (PRD lists them as out of scope for v1)
 and the Invoice row, because Invoice.pdfUrl is non-nullable and the PDF is
 Milestone 6's job.
 
-## Milestone 6: Invoice generation
-- [ ] react-pdf invoice template
-- [ ] Atomic invoice-number sequencing
-- [ ] PDF upload to Blob
-- [ ] View/download UI + invoice list/filter
+## Milestone 6: Invoice generation — DONE
+- [x] react-pdf invoice template (business header, customer, employee, line
+      items with variant + SKU, totals, page footer)
+- [x] Atomic invoice-number sequencing inside the sale transaction
+- [x] PDF storage (Vercel Blob in prod, public/uploads locally)
+- [x] View/download UI on the sale detail and the New Sale success screen
+- [x] Admin invoice list, searchable by number/customer and filterable by
+      employee, sale type and date range
+- [x] Settings editor pulled forward from M8 so invoices carry real business
+      details instead of the seeded placeholder
+
+Schema change (agreed with the owner): Invoice.pdfUrl is now nullable, so the
+invoice row and its number are created inside the sale transaction and the PDF
+is rendered after it commits. Rendering inside the transaction would hold the
+stock row locks across network I/O. A failed render costs a file, never a
+number, and the PDF is produced on first view.
+
+Not included: payment method and status on the invoice, and invoice
+cancellation, both listed as out of scope for v1 in the PRD.
 
 ## Milestone 7: Admin dashboard & activity log
 - [ ] `/api/dashboard/summary` queries + UI

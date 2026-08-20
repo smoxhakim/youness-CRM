@@ -6,11 +6,13 @@ import { apiFetch } from '@/lib/apiClient';
 export function ImageField({
   value,
   onChange,
-  onError
+  onError,
+  label = 'Photo'
 }: {
   value: string;
   onChange: (url: string) => void;
   onError: (message: string | null) => void;
+  label?: string;
 }) {
   const [uploading, setUploading] = useState(false);
 
@@ -33,7 +35,7 @@ export function ImageField({
   return (
     <div className="space-y-1.5">
       <span className="block text-sm font-medium text-slate-700">
-        Photo <span className="font-normal text-slate-400">(optional)</span>
+        {label} <span className="font-normal text-slate-400">(optional)</span>
       </span>
 
       <div className="flex items-center gap-3">

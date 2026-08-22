@@ -47,7 +47,7 @@ export default function InvoicesPage() {
 
       <input
         type="search"
-        className="field"
+        className="field-search"
         placeholder="Search invoice number, customer or shop"
         value={q}
         onChange={(e) => setQ(e.target.value)}
@@ -82,7 +82,7 @@ export default function InvoicesPage() {
         <div className="card text-center"><p className="text-sm text-slate-500">No invoices match these filters.</p></div>
       )}
 
-      <ul className="space-y-2">
+      <ul className="list-grid">
         {sales.map((sale) => (
           <li key={sale.id} className="card space-y-3">
             <div className="flex items-start justify-between gap-3">

@@ -31,7 +31,7 @@ export default function CustomersPage() {
 
       <input
         type="search"
-        className="field"
+        className="field-search"
         placeholder="Search name, phone, shop or city"
         value={q}
         onChange={(e) => setQ(e.target.value)}
@@ -49,7 +49,7 @@ export default function CustomersPage() {
         </div>
       )}
 
-      <ul className="space-y-2">
+      <ul className="list-grid">
         {customers.map((customer) => (
           <li key={customer.id}>
             <Link href={`/admin/customers/${customer.id}`} className="card flex items-start justify-between gap-3 transition hover:border-brand-300">

@@ -4,13 +4,15 @@ import Link from 'next/link';
 import type { Sale } from '@/lib/apiClient';
 import { formatMoney } from '@/lib/money';
 
-export function SaleList({ sales, hrefBase, showEmployee }: {
+export function SaleList({ sales, hrefBase, showEmployee, grid }: {
   sales: Sale[];
   hrefBase: string;
   showEmployee?: boolean;
+  /** Two columns on desktop. Admin only: the employee view is a narrow phone column. */
+  grid?: boolean;
 }) {
   return (
-    <ul className="space-y-2">
+    <ul className={grid ? 'list-grid' : 'space-y-2'}>
       {sales.map((sale) => (
         <li key={sale.id}>
           <Link href={`${hrefBase}/${sale.id}`} className="card block transition hover:border-brand-300">

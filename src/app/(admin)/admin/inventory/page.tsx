@@ -59,7 +59,7 @@ export default function InventoryPage() {
         </div>
       )}
 
-      <input type="search" className="field" placeholder="Search product, SKU or variant" value={q} onChange={(e) => setQ(e.target.value)} />
+      <input type="search" className="field-search" placeholder="Search product, SKU or variant" value={q} onChange={(e) => setQ(e.target.value)} />
 
       <label className="flex items-center gap-2 text-sm text-slate-600">
         <input type="checkbox" checked={lowStockOnly} onChange={(e) => setLowStockOnly(e.target.checked)} className="h-4 w-4" />
@@ -78,7 +78,7 @@ export default function InventoryPage() {
         </div>
       )}
 
-      <ul className="space-y-2">
+      <ul className="list-grid">
         {rows.map((row) => (
           <li key={row.variantId}>
             <Link href={`/admin/products/${row.productId}`} className="card flex items-center justify-between gap-3 transition hover:border-brand-300">

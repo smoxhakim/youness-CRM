@@ -60,7 +60,7 @@ export default function StockMovementsPage() {
         </div>
       )}
 
-      <ul className="space-y-2">
+      <ul className="list-grid">
         {movements.map((m) => (
           <li key={m.id} className="card">
             <div className="flex items-start justify-between gap-3">

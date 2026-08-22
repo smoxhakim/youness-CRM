@@ -87,7 +87,7 @@ export default function ActivityPage() {
       </div>
 
       <select
-        className="field"
+        className="field-search"
         value={userId}
         onChange={(e) => changeFilter(() => setUserId(e.target.value))}
       >
@@ -108,7 +108,7 @@ export default function ActivityPage() {
         </div>
       )}
 
-      <ul className="space-y-2">
+      <ul className="list-grid">
         {entries.map((entry) => (
           <li key={entry.id} className="card">
             <div className="flex items-start justify-between gap-3">

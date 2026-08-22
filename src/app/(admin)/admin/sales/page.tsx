@@ -69,7 +69,7 @@ export default function AdminSalesPage() {
         <div className="card text-center"><p className="text-sm text-slate-500">No sales match these filters.</p></div>
       )}
 
-      <SaleList sales={sales} hrefBase="/admin/sales" showEmployee />
+      <SaleList sales={sales} hrefBase="/admin/sales" showEmployee grid />
     </main>
   );
 }

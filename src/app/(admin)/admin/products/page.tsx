@@ -40,7 +40,7 @@ export default function ProductsPage() {
 
       <input
         type="search"
-        className="field"
+        className="field-search"
         placeholder="Search name, SKU or category"
         value={q}
         onChange={(e) => setQ(e.target.value)}
@@ -70,7 +70,7 @@ export default function ProductsPage() {
         </div>
       )}
 
-      <ul className="space-y-2">
+      <ul className="list-grid">
         {products.map((product) => (
           <li key={product.id}>
             <Link

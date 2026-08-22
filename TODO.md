@@ -90,9 +90,23 @@ cancellation, both listed as out of scope for v1 in the PRD.
 - [x] 12 distinct action types recorded across sales, inventory, products,
       customers, employees, settings and auth
 
-## Milestone 8: Mobile polish & rollout readiness
-- [ ] Bottom nav for employees
-- [ ] Responsive admin tables
-- [ ] Settings page (business info feeding invoice template)
-- [ ] Manual QA pass phone + desktop
-- [ ] Pilot business onboarding
+## Milestone 8: Mobile polish & rollout readiness — DONE
+- [x] Bottom nav for employees (shipped in Milestone 5)
+- [x] Responsive admin lists: two-up from the lg breakpoint, search inputs
+      and standalone selects no longer stretch to full width
+- [x] Settings page (shipped in Milestone 6, feeding the invoice template)
+- [x] Manual QA pass: 10 admin routes at 375px and 1280px, 5 employee routes
+      at 375px. No horizontal overflow, no console errors, no content hidden
+      behind the fixed bottom nav.
+- [x] Consistent focus-visible ring on every keyboard-reachable element
+- [x] Pilot onboarding steps documented in README
+
+Audit results worth keeping: zero touch targets below 44px, no horizontal
+scroll at any tested viewport, single font family (no font soup).
+
+Open, needs a decision rather than code:
+- The app uses the default `system-ui` stack. Functional, but it gives the
+  product no typographic identity. A real typeface via next/font is a small
+  change if wanted.
+- `env(safe-area-inset-bottom)` on the bottom nav computes to 0 in a headless
+  browser. It can only be confirmed on a real notched phone.

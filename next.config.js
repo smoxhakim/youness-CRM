@@ -1,5 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Production builds write to a separate directory when NEXT_BUILD_DIR is set.
+  // `next build` otherwise overwrites .next underneath a running `next dev`,
+  // which leaves any open browser tab pointing at chunk hashes that no longer
+  // exist: HMR 404s, React stops hydrating, and buttons silently do nothing.
+  distDir: process.env.NEXT_BUILD_DIR || '.next',
+
   images: {
     // TODO: add Vercel Blob public hostname once bucket is provisioned
     remotePatterns: [

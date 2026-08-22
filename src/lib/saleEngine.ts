@@ -3,6 +3,7 @@ import { prisma } from './prisma';
 import { ApiError } from './authz';
 import { logActivity } from './activity';
 import { formatMoney } from './money';
+import { allocateInvoiceNumber } from './invoice/number';
 
 export type CartItem = {
   variantId: string;
@@ -36,11 +37,13 @@ export type CreateSaleInput = {
  *  4. Decrement stock and write one SALE StockMovement per line, so the ledger
  *     continues to reconcile against physical stock.
  *  5. Update the customer's cached totals.
- *  6. Write the ActivityLog entry.
+ *  6. Allocate the invoice number and create the Invoice row.
+ *  7. Write the ActivityLog entry.
  *
- * Invoice generation is deliberately absent: Invoice.pdfUrl is non-nullable, so
- * the row cannot exist before the PDF does. That lands in Milestone 6, which
- * also owns the invoice number sequence.
+ * The invoice PDF is rendered AFTER this transaction commits. Rendering and
+ * uploading a file inside it would hold the variant row locks across network
+ * I/O, serialising every other sale behind one PDF. The Invoice row exists
+ * either way, so a failed render costs a file, never a number.
  */
 export async function createSale(input: CreateSaleInput) {
   if (input.items.length === 0) {
@@ -167,7 +170,18 @@ export async function createSale(input: CreateSaleInput) {
       }
     });
 
-    // 6. Audit entry, in the same transaction as the thing it describes.
+    // 6. Invoice identity, allocated here so a sale can never exist without one.
+    const { invoiceNumber } = await allocateInvoiceNumber(tx, sale.createdAt);
+    await tx.invoice.create({
+      data: {
+        saleId: sale.id,
+        invoiceNumber,
+        // Filled in once the PDF has been rendered and stored.
+        pdfUrl: null
+      }
+    });
+
+    // 7. Audit entry, in the same transaction as the thing it describes.
     const employee = await tx.user.findUniqueOrThrow({
       where: { id: input.employeeId },
       select: { name: true }

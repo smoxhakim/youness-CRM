@@ -90,9 +90,31 @@ export function SaleDetail({ saleId, backHref, backLabel }: {
         </div>
       </section>
 
-      {!sale.invoice && (
+      {sale.invoice ? (
+        <section className="card space-y-3">
+          <div>
+            <p className="text-xs font-medium text-slate-500">Invoice</p>
+            <p className="font-semibold text-slate-900">{sale.invoice.invoiceNumber}</p>
+          </div>
+          <div className="flex gap-2">
+            {/* Both go through the API, which checks the session before serving
+                the file. The storage URL is never exposed to the browser. */}
+            <a
+              href={`/api/invoices/${sale.id}/pdf`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-secondary flex-1"
+            >
+              View
+            </a>
+            <a href={`/api/invoices/${sale.id}/pdf?download=1`} className="btn-primary flex-1">
+              Download
+            </a>
+          </div>
+        </section>
+      ) : (
         <p className="rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-600">
-          Invoice PDF arrives in Milestone 6.
+          This sale has no invoice.
         </p>
       )}
     </main>

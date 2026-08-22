@@ -37,6 +37,7 @@ export default function NewSalePage() {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [completedSaleId, setCompletedSaleId] = useState<string | null>(null);
+  const [completedInvoice, setCompletedInvoice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const cartTotal = useMemo(
@@ -47,7 +48,7 @@ export default function NewSalePage() {
 
   const saleMutation = useMutation({
     mutationFn: () =>
-      apiFetch<{ sale: { id: string } }>('/api/sales', {
+      apiFetch<{ sale: { id: string; invoice: { invoiceNumber: string } | null } }>('/api/sales', {
         method: 'POST',
         body: JSON.stringify({
           saleType,
@@ -58,6 +59,7 @@ export default function NewSalePage() {
       }),
     onSuccess: async ({ sale }) => {
       setCompletedSaleId(sale.id);
+      setCompletedInvoice(sale.invoice?.invoiceNumber ?? null);
       setStep('DONE');
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['sales'] }),
@@ -74,6 +76,7 @@ export default function NewSalePage() {
     setCart([]);
     setCustomer(null);
     setCompletedSaleId(null);
+    setCompletedInvoice(null);
     setError(null);
   }
 
@@ -200,9 +203,27 @@ export default function NewSalePage() {
             <p className="mt-1 text-sm text-slate-500">Stock has been updated.</p>
           </div>
 
-          <p className="rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-600">
-            Invoice PDF arrives in Milestone 6. The sale itself is recorded and visible now.
-          </p>
+          {completedSaleId && (
+            <div className="card space-y-3">
+              <div>
+                <p className="text-xs font-medium text-slate-500">Invoice</p>
+                <p className="font-semibold text-slate-900">{completedInvoice ?? 'Generated'}</p>
+              </div>
+              <div className="flex gap-2">
+                <a
+                  href={`/api/invoices/${completedSaleId}/pdf`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary flex-1"
+                >
+                  View
+                </a>
+                <a href={`/api/invoices/${completedSaleId}/pdf?download=1`} className="btn-primary flex-1">
+                  Download
+                </a>
+              </div>
+            </div>
+          )}
 
           {completedSaleId && (
             <Link href={`/sales/${completedSaleId}`} className="btn-secondary flex w-full">

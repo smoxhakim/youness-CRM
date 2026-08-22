@@ -150,7 +150,13 @@ model Invoice {
   saleId        String   @unique
   sale          Sale     @relation(fields: [saleId], references: [id])
   invoiceNumber String   @unique
-  pdfUrl        String
+  // Nullable so the invoice row (and therefore its number) is created inside the
+  // sale transaction, before the PDF exists. Rendering a PDF and uploading it
+  // cannot happen inside that transaction without holding the stock row locks
+  // across network I/O. If the render later fails, the invoice still exists with
+  // the correct number and the file is produced on first view, so the sequence
+  // never develops a gap.
+  pdfUrl        String?
   generatedAt   DateTime @default(now())
 }
 

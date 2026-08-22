@@ -18,6 +18,22 @@
   textarea {
     font-size: 16px;
   }
+
+  /*
+   * One focus ring for everything reachable by keyboard. Inputs already had
+   * one; buttons and links were falling through to the browser default, so
+   * tabbing through a page changed appearance depending on the element type.
+   * focus-visible (not focus) keeps it off mouse clicks.
+   */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    @apply outline-none ring-2 ring-brand-500/60 ring-offset-2 ring-offset-slate-50;
+    border-radius: 0.5rem;
+  }
 }
 
 @layer components {
@@ -44,5 +60,19 @@
 
   .card {
     @apply rounded-2xl border border-slate-200 bg-white p-4 shadow-sm;
+  }
+
+  /*
+   * Admin lists only. On a phone one full-width row per item is right; on a
+   * desktop it left most of the screen empty and pushed the list below the
+   * fold for no reason. Employee screens stay single-column by design.
+   */
+  .list-grid {
+    @apply space-y-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0;
+  }
+
+  /* A search box stretched across 1024px reads as a page-wide banner. */
+  .field-search {
+    @apply field lg:max-w-md;
   }
 }

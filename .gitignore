@@ -17,3 +17,6 @@ prisma/dev.db
 
 # locally-stored product images (Vercel Blob in production)
 public/uploads
+
+# verification build output (see build:check)
+.next-verify

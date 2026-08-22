@@ -1,11 +1,29 @@
-import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/authz';
 import { LoginForm } from './login-form';
 
 export const metadata = { title: 'Sign in — Wholesale CRM' };
 
-export default async function LoginPage() {
+// Reads the session cookie, so it is never statically prerendered.
+export const dynamic = 'force-dynamic';
+
+/**
+ * `callbackUrl` is attacker-controlled (anyone can craft the link), so it is
+ * sanitised here rather than trusted: only same-origin relative paths survive.
+ * '//host' and '/\\host' both leave the origin despite starting with a slash.
+ */
+function safeCallbackUrl(raw: string | string[] | undefined): string {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (!value) return '/';
+  if (!value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return '/';
+  return value;
+}
+
+export default async function LoginPage({
+  searchParams
+}: {
+  searchParams: { callbackUrl?: string | string[] };
+}) {
   // Already signed in? '/' routes on to the right home for this role.
   const session = await getSession();
   if (session) redirect('/');
@@ -19,9 +37,7 @@ export default async function LoginPage() {
         </div>
 
         <div className="card">
-          <Suspense fallback={<p className="text-sm text-slate-500">Loading…</p>}>
-            <LoginForm />
-          </Suspense>
+          <LoginForm callbackUrl={safeCallbackUrl(searchParams.callbackUrl)} />
         </div>
 
         <p className="mt-6 text-center text-xs text-slate-400">

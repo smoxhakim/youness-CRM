@@ -58,20 +58,55 @@ Not included, by design: discounts (PRD lists them as out of scope for v1)
 and the Invoice row, because Invoice.pdfUrl is non-nullable and the PDF is
 Milestone 6's job.
 
-## Milestone 6: Invoice generation
-- [ ] react-pdf invoice template
-- [ ] Atomic invoice-number sequencing
-- [ ] PDF upload to Blob
-- [ ] View/download UI + invoice list/filter
+## Milestone 6: Invoice generation — DONE
+- [x] react-pdf invoice template (business header, customer, employee, line
+      items with variant + SKU, totals, page footer)
+- [x] Atomic invoice-number sequencing inside the sale transaction
+- [x] PDF storage (Vercel Blob in prod, public/uploads locally)
+- [x] View/download UI on the sale detail and the New Sale success screen
+- [x] Admin invoice list, searchable by number/customer and filterable by
+      employee, sale type and date range
+- [x] Settings editor pulled forward from M8 so invoices carry real business
+      details instead of the seeded placeholder
 
-## Milestone 7: Admin dashboard & activity log
-- [ ] `/api/dashboard/summary` queries + UI
-- [ ] Activity log feed UI
-- [ ] Confirm `logActivity()` on every mutation
+Schema change (agreed with the owner): Invoice.pdfUrl is now nullable, so the
+invoice row and its number are created inside the sale transaction and the PDF
+is rendered after it commits. Rendering inside the transaction would hold the
+stock row locks across network I/O. A failed render costs a file, never a
+number, and the PDF is produced on first view.
 
-## Milestone 8: Mobile polish & rollout readiness
-- [ ] Bottom nav for employees
-- [ ] Responsive admin tables
-- [ ] Settings page (business info feeding invoice template)
-- [ ] Manual QA pass phone + desktop
-- [ ] Pilot business onboarding
+Not included: payment method and status on the invoice, and invoice
+cancellation, both listed as out of scope for v1 in the PRD.
+
+## Milestone 7: Admin dashboard & activity log — DONE
+- [x] `/api/dashboard/summary`: today's revenue and sales, low-stock count,
+      top 5 products and sales-by-employee over 30 days
+- [x] Activity log feed with module/user filters and pagination
+- [x] Confirmed `logActivity()` on every mutation. Audited all 16 mutating
+      route handlers: every one logs, except POST /api/uploads, which is
+      deliberate (the meaningful event is the product create/update that
+      references the image, and that is logged). SALE_CREATED is written
+      inside the sale engine's transaction rather than the route.
+- [x] 12 distinct action types recorded across sales, inventory, products,
+      customers, employees, settings and auth
+
+## Milestone 8: Mobile polish & rollout readiness — DONE
+- [x] Bottom nav for employees (shipped in Milestone 5)
+- [x] Responsive admin lists: two-up from the lg breakpoint, search inputs
+      and standalone selects no longer stretch to full width
+- [x] Settings page (shipped in Milestone 6, feeding the invoice template)
+- [x] Manual QA pass: 10 admin routes at 375px and 1280px, 5 employee routes
+      at 375px. No horizontal overflow, no console errors, no content hidden
+      behind the fixed bottom nav.
+- [x] Consistent focus-visible ring on every keyboard-reachable element
+- [x] Pilot onboarding steps documented in README
+
+Audit results worth keeping: zero touch targets below 44px, no horizontal
+scroll at any tested viewport, single font family (no font soup).
+
+Open, needs a decision rather than code:
+- The app uses the default `system-ui` stack. Functional, but it gives the
+  product no typographic identity. A real typeface via next/font is a small
+  change if wanted.
+- `env(safe-area-inset-bottom)` on the bottom nav computes to 0 in a headless
+  browser. It can only be confirmed on a real notched phone.

@@ -42,7 +42,7 @@ export default function EmployeesPage() {
         </div>
       )}
 
-      <ul className="space-y-2">
+      <ul className="list-grid">
         {staff.map((employee) => (
           <li key={employee.id}>
             <Link

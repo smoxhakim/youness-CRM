@@ -169,3 +169,36 @@ export type InvoiceMeta = {
   ready: boolean;
   downloadUrl: string;
 };
+
+export type DashboardSummary = {
+  windowDays: number;
+  today: { revenue: string; sales: number };
+  window: { revenue: string; sales: number };
+  inventory: { variants: number; lowStock: number; outOfStock: number; needsRestock: number };
+  counts: { customers: number; activeEmployees: number; activityEntries: number };
+  topProducts: Array<{
+    productId: string;
+    name: string;
+    sku: string;
+    unitsSold: number;
+    revenue: string;
+  }>;
+  salesByEmployee: Array<{
+    employeeId: string;
+    name: string;
+    inactive: boolean;
+    sales: number;
+    revenue: string;
+  }>;
+};
+
+export type ActivityEntry = {
+  id: string;
+  action: string;
+  module: string;
+  summary: string;
+  objectType: string | null;
+  objectId: string | null;
+  createdAt: string;
+  user: { id: string; name: string; role: 'SUPER_ADMIN' | 'EMPLOYEE' };
+};

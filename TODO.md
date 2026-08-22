@@ -78,10 +78,17 @@ number, and the PDF is produced on first view.
 Not included: payment method and status on the invoice, and invoice
 cancellation, both listed as out of scope for v1 in the PRD.
 
-## Milestone 7: Admin dashboard & activity log
-- [ ] `/api/dashboard/summary` queries + UI
-- [ ] Activity log feed UI
-- [ ] Confirm `logActivity()` on every mutation
+## Milestone 7: Admin dashboard & activity log — DONE
+- [x] `/api/dashboard/summary`: today's revenue and sales, low-stock count,
+      top 5 products and sales-by-employee over 30 days
+- [x] Activity log feed with module/user filters and pagination
+- [x] Confirmed `logActivity()` on every mutation. Audited all 16 mutating
+      route handlers: every one logs, except POST /api/uploads, which is
+      deliberate (the meaningful event is the product create/update that
+      references the image, and that is logged). SALE_CREATED is written
+      inside the sale engine's transaction rather than the route.
+- [x] 12 distinct action types recorded across sales, inventory, products,
+      customers, employees, settings and auth
 
 ## Milestone 8: Mobile polish & rollout readiness
 - [ ] Bottom nav for employees

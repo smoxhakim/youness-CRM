@@ -18,8 +18,8 @@ export default function EmployeesPage() {
     <main className="mx-auto max-w-5xl space-y-4 p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">Employees</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-xl font-bold tracking-tight text-ink">Employees</h1>
+          <p className="mt-1 text-sm text-muted">
             {isPending ? 'Loading…' : `${staff.length} ${staff.length === 1 ? 'account' : 'accounts'}`}
           </p>
         </div>
@@ -29,14 +29,14 @@ export default function EmployeesPage() {
       </div>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+        <p role="alert" className="rounded bg-tint-out px-4 py-3 text-sm font-medium text-danger-text">
           {error.message}
         </p>
       )}
 
       {!isPending && staff.length === 0 && !error && (
         <div className="card text-center">
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted">
             No employees yet. Add one so they can start recording sales from their phone.
           </p>
         </div>
@@ -47,13 +47,13 @@ export default function EmployeesPage() {
           <li key={employee.id}>
             <Link
               href={`/admin/employees/${employee.id}`}
-              className="card flex items-center justify-between gap-3 transition hover:border-brand-300"
+              className="card flex items-center justify-between gap-3 transition hover:border-accent"
             >
               <div className="min-w-0">
-                <p className="truncate font-semibold text-slate-900">{employee.name}</p>
-                <p className="truncate text-sm text-slate-500">{employee.email}</p>
+                <p className="truncate font-semibold text-ink">{employee.name}</p>
+                <p className="truncate text-sm text-muted">{employee.email}</p>
                 {employee.phone && (
-                  <p className="truncate text-sm text-slate-400">{employee.phone}</p>
+                  <p className="truncate text-sm text-faint">{employee.phone}</p>
                 )}
               </div>
               <StatusBadge status={employee.status} />

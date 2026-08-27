@@ -83,39 +83,39 @@ export default function NewSalePage() {
   return (
     <main className="mx-auto max-w-lg space-y-4 p-4">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-bold tracking-tight text-slate-900">New sale</h1>
+        <h1 className="text-xl font-bold tracking-tight text-ink">New sale</h1>
         {saleType && step !== 'DONE' && (
-          <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">
+          <span className="rounded-full bg-tint-ok px-3 py-1 text-xs font-bold text-accent-text">
             {saleType === 'WHOLESALE' ? 'Wholesale' : 'Unit'}
           </span>
         )}
       </header>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+        <p role="alert" className="rounded bg-tint-out px-4 py-3 text-sm font-medium text-danger-text">
           {error}
         </p>
       )}
 
       {step === 'TYPE' && (
         <section className="space-y-3">
-          <p className="text-sm text-slate-500">What kind of sale is this?</p>
+          <p className="text-sm text-muted">What kind of sale is this?</p>
           <div className="grid gap-3">
             <button
               type="button"
               onClick={() => { setSaleType('UNIT'); setStep('PRODUCTS'); }}
-              className="card flex h-24 flex-col items-start justify-center text-left transition active:scale-[0.99] hover:border-brand-300"
+              className="card flex h-24 flex-col items-start justify-center text-left transition active:scale-[0.99] hover:border-accent"
             >
-              <span className="text-lg font-bold text-slate-900">Unit sale</span>
-              <span className="text-sm text-slate-500">Individual items, retail price</span>
+              <span className="text-lg font-bold text-ink">Unit sale</span>
+              <span className="text-sm text-muted">Individual items, retail price</span>
             </button>
             <button
               type="button"
               onClick={() => { setSaleType('WHOLESALE'); setStep('PRODUCTS'); }}
-              className="card flex h-24 flex-col items-start justify-center text-left transition active:scale-[0.99] hover:border-brand-300"
+              className="card flex h-24 flex-col items-start justify-center text-left transition active:scale-[0.99] hover:border-accent"
             >
-              <span className="text-lg font-bold text-slate-900">Wholesale sale</span>
-              <span className="text-sm text-slate-500">Bulk quantities, wholesale price</span>
+              <span className="text-lg font-bold text-ink">Wholesale sale</span>
+              <span className="text-sm text-muted">Bulk quantities, wholesale price</span>
             </button>
           </div>
         </section>
@@ -145,34 +145,34 @@ export default function NewSalePage() {
       {step === 'REVIEW' && saleType && customer && (
         <section className="space-y-4">
           <div className="card space-y-1">
-            <p className="text-xs font-medium text-slate-500">Customer</p>
-            <p className="font-semibold text-slate-900">{customer.name}</p>
-            {customer.businessName && <p className="text-sm text-slate-600">{customer.businessName}</p>}
-            <p className="text-sm text-slate-500">{customer.phone}</p>
+            <p className="text-xs font-medium text-muted">Customer</p>
+            <p className="font-semibold text-ink">{customer.name}</p>
+            {customer.businessName && <p className="text-sm text-muted">{customer.businessName}</p>}
+            <p className="text-sm text-muted">{customer.phone}</p>
           </div>
 
           <div className="card space-y-3">
-            <p className="text-xs font-medium text-slate-500">
+            <p className="text-xs font-medium text-muted">
               {saleType === 'WHOLESALE' ? 'Wholesale prices' : 'Unit prices'}
             </p>
             <ul className="space-y-2">
               {cart.map((line) => (
                 <li key={line.variantId} className="flex items-start justify-between gap-3 text-sm">
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-slate-900">{line.productName}</p>
-                    <p className="text-slate-500">
+                    <p className="truncate font-medium text-ink">{line.productName}</p>
+                    <p className="text-muted">
                       {line.variantLabel} · {line.quantity} × {formatMoney(line.unitPrice)}
                     </p>
                   </div>
-                  <p className="shrink-0 font-semibold tabular-nums text-slate-900">
+                  <p className="shrink-0 font-semibold tabular-nums text-ink">
                     {formatMoney(lineTotal(line))}
                   </p>
                 </li>
               ))}
             </ul>
-            <div className="flex items-center justify-between border-t border-slate-200 pt-3">
-              <span className="font-semibold text-slate-900">Total</span>
-              <span className="text-xl font-bold tabular-nums text-slate-900">
+            <div className="flex items-center justify-between border-t border-line pt-3">
+              <span className="font-semibold text-ink">Total</span>
+              <span className="text-xl font-bold tabular-nums text-ink">
                 {formatMoney(cartTotal)}
               </span>
             </div>
@@ -196,18 +196,18 @@ export default function NewSalePage() {
         <section className="space-y-4">
           <div className="card text-center">
             <p className="text-3xl" aria-hidden>✓</p>
-            <p className="mt-2 text-lg font-bold text-slate-900">Sale completed</p>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-2 text-lg font-bold text-ink">Sale completed</p>
+            <p className="mt-1 text-sm text-muted">
               {unitCount} {unitCount === 1 ? 'unit' : 'units'} · {formatMoney(cartTotal)}
             </p>
-            <p className="mt-1 text-sm text-slate-500">Stock has been updated.</p>
+            <p className="mt-1 text-sm text-muted">Stock has been updated.</p>
           </div>
 
           {completedSaleId && (
             <div className="card space-y-3">
               <div>
-                <p className="text-xs font-medium text-slate-500">Invoice</p>
-                <p className="font-semibold text-slate-900">{completedInvoice ?? 'Generated'}</p>
+                <p className="text-xs font-medium text-muted">Invoice</p>
+                <p className="font-semibold text-ink">{completedInvoice ?? 'Generated'}</p>
               </div>
               <div className="flex gap-2">
                 <a
@@ -303,15 +303,15 @@ function ProductStep({
 
       {cart.length > 0 && (
         <div className="card space-y-2">
-          <p className="text-xs font-medium text-slate-500">
+          <p className="text-xs font-medium text-muted">
             Cart · {unitCount} {unitCount === 1 ? 'unit' : 'units'}
           </p>
           <ul className="space-y-2">
             {cart.map((line) => (
               <li key={line.variantId} className="flex items-center justify-between gap-2">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-slate-900">{line.productName}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="truncate text-sm font-medium text-ink">{line.productName}</p>
+                  <p className="text-xs text-muted">
                     {line.variantLabel} · {formatMoney(line.unitPrice)} each
                   </p>
                 </div>
@@ -319,7 +319,7 @@ function ProductStep({
                   <button
                     type="button"
                     aria-label="Decrease quantity"
-                    className="h-9 w-9 rounded-lg bg-slate-100 text-lg font-bold text-slate-700"
+                    className="h-9 w-9 rounded bg-panel-2 text-lg font-bold text-ink"
                     onClick={() =>
                       setCart((prev) =>
                         prev
@@ -335,7 +335,7 @@ function ProductStep({
                     type="button"
                     aria-label="Increase quantity"
                     disabled={line.quantity >= line.availableStock}
-                    className="h-9 w-9 rounded-lg bg-slate-100 text-lg font-bold text-slate-700 disabled:opacity-40"
+                    className="h-9 w-9 rounded bg-panel-2 text-lg font-bold text-ink disabled:opacity-40"
                     onClick={() =>
                       setCart((prev) =>
                         prev.map((l) =>
@@ -352,14 +352,14 @@ function ProductStep({
               </li>
             ))}
           </ul>
-          <div className="flex items-center justify-between border-t border-slate-200 pt-2">
-            <span className="text-sm font-semibold text-slate-900">Total</span>
-            <span className="font-bold tabular-nums text-slate-900">{formatMoney(cartTotal)}</span>
+          <div className="flex items-center justify-between border-t border-line pt-2">
+            <span className="text-sm font-semibold text-ink">Total</span>
+            <span className="font-bold tabular-nums text-ink">{formatMoney(cartTotal)}</span>
           </div>
         </div>
       )}
 
-      {isPending && <p className="text-sm text-slate-500">Loading products…</p>}
+      {isPending && <p className="text-sm text-muted">Loading products…</p>}
 
       <ul className="space-y-2">
         {products.map((product) => (
@@ -374,19 +374,19 @@ function ProductStep({
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate font-semibold text-slate-900">{product.name}</p>
-                  <p className="truncate text-sm text-slate-500">{product.sku}</p>
+                  <p className="truncate font-semibold text-ink">{product.name}</p>
+                  <p className="truncate text-sm text-muted">{product.sku}</p>
                 </div>
-                <p className="shrink-0 font-semibold tabular-nums text-slate-900">
+                <p className="shrink-0 font-semibold tabular-nums text-ink">
                   {formatMoney(priceFor(product, saleType))}
                 </p>
               </div>
             </button>
 
             {openProduct?.id === product.id && (
-              <div className="mt-3 space-y-2 border-t border-slate-200 pt-3">
+              <div className="mt-3 space-y-2 border-t border-line pt-3">
                 {product.variants.length === 0 && (
-                  <p className="text-sm text-slate-500">This product has no variants yet.</p>
+                  <p className="text-sm text-muted">This product has no variants yet.</p>
                 )}
                 {product.variants.map((variant) => {
                   const inCart = cart.find((l) => l.variantId === variant.id)?.quantity ?? 0;
@@ -397,10 +397,10 @@ function ProductStep({
                       type="button"
                       disabled={soldOut}
                       onClick={() => addToCart(product, variant, 1)}
-                      className="flex w-full items-center justify-between rounded-xl border border-slate-200 px-3 py-3 text-left disabled:opacity-40"
+                      className="flex w-full items-center justify-between rounded border border-line px-3 py-3 text-left disabled:opacity-40"
                     >
-                      <span className="text-sm font-medium text-slate-900">{variant.variantLabel}</span>
-                      <span className="text-sm text-slate-500">
+                      <span className="text-sm font-medium text-ink">{variant.variantLabel}</span>
+                      <span className="text-sm text-muted">
                         {soldOut ? 'Sold out' : `${variant.currentStock - inCart} left`}
                       </span>
                     </button>
@@ -460,10 +460,10 @@ function CustomerStep({
   return (
     <section className="space-y-3">
       {selected && (
-        <div className="card border-brand-300 bg-brand-50">
-          <p className="text-xs font-medium text-brand-700">Selected</p>
-          <p className="font-semibold text-slate-900">{selected.name}</p>
-          <p className="text-sm text-slate-600">{selected.phone}</p>
+        <div className="card border-accent bg-tint-ok">
+          <p className="text-xs font-medium text-accent-text">Selected</p>
+          <p className="font-semibold text-ink">{selected.name}</p>
+          <p className="text-sm text-muted">{selected.phone}</p>
         </div>
       )}
 
@@ -487,14 +487,14 @@ function CustomerStep({
                   type="button"
                   onClick={() => onSelect(customer)}
                   className={`card w-full text-left transition ${
-                    selected?.id === customer.id ? 'border-brand-400' : 'hover:border-brand-300'
+                    selected?.id === customer.id ? 'border-accent' : 'hover:border-accent'
                   }`}
                 >
-                  <p className="truncate font-semibold text-slate-900">{customer.name}</p>
+                  <p className="truncate font-semibold text-ink">{customer.name}</p>
                   {customer.businessName && (
-                    <p className="truncate text-sm text-slate-600">{customer.businessName}</p>
+                    <p className="truncate text-sm text-muted">{customer.businessName}</p>
                   )}
-                  <p className="truncate text-sm text-slate-500">{customer.phone}</p>
+                  <p className="truncate text-sm text-muted">{customer.phone}</p>
                 </button>
               </li>
             ))}
@@ -517,13 +517,13 @@ function CustomerStep({
             createMutation.mutate(parsed.data);
           }}
         >
-          <p className="font-semibold text-slate-900">New customer</p>
+          <p className="font-semibold text-ink">New customer</p>
           <input className="field" placeholder="Name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
           <input className="field" type="tel" inputMode="tel" placeholder="Phone" value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} />
           <input className="field" placeholder="Shop (optional)" value={form.businessName} onChange={(e) => setForm((f) => ({ ...f, businessName: e.target.value }))} />
           <input className="field" placeholder="City (optional)" value={form.city} onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))} />
           {formError && (
-            <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{formError}</p>
+            <p role="alert" className="rounded bg-tint-out px-4 py-3 text-sm font-medium text-danger-text">{formError}</p>
           )}
           <div className="flex gap-2">
             <button type="button" className="btn-secondary flex-1" onClick={() => setCreating(false)}>Cancel</button>

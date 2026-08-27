@@ -32,15 +32,15 @@ export default async function LoginPage({
     <main className="flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Wholesale CRM</h1>
-          <p className="mt-1 text-sm text-slate-500">Sign in to continue</p>
+          <h1 className="text-2xl font-bold tracking-tight text-ink">Wholesale CRM</h1>
+          <p className="mt-1 text-sm text-muted">Sign in to continue</p>
         </div>
 
         <div className="card">
           <LoginForm callbackUrl={safeCallbackUrl(searchParams.callbackUrl)} />
         </div>
 
-        <p className="mt-6 text-center text-xs text-slate-400">
+        <p className="mt-6 text-center text-xs text-faint">
           Accounts are created by your administrator.
         </p>
       </div>

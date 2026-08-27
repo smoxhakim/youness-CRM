@@ -15,14 +15,14 @@ export function SaleDetail({ saleId, backHref, backLabel }: {
     queryFn: () => apiFetch<{ sale: Sale }>(`/api/sales/${saleId}`)
   });
 
-  if (isPending) return <main className="mx-auto max-w-lg p-4 text-sm text-slate-500">Loading…</main>;
+  if (isPending) return <main className="mx-auto max-w-lg p-4 text-sm text-muted">Loading…</main>;
 
   const sale = data?.sale;
   if (!sale) {
     return (
       <main className="mx-auto max-w-lg space-y-3 p-4">
-        <Link href={backHref} className="text-sm font-medium text-brand-600">← {backLabel}</Link>
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+        <Link href={backHref} className="text-sm font-medium text-accent-text">← {backLabel}</Link>
+        <p role="alert" className="rounded bg-tint-out px-4 py-3 text-sm font-medium text-danger-text">
           {error?.message ?? 'Sale not found.'}
         </p>
       </main>
@@ -32,58 +32,58 @@ export function SaleDetail({ saleId, backHref, backLabel }: {
   return (
     <main className="mx-auto max-w-lg space-y-4 p-4">
       <div>
-        <Link href={backHref} className="text-sm font-medium text-brand-600">← {backLabel}</Link>
+        <Link href={backHref} className="text-sm font-medium text-accent-text">← {backLabel}</Link>
         <div className="mt-2 flex items-start justify-between gap-3">
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-xl font-bold tracking-tight text-ink">
             {sale.invoice?.invoiceNumber ?? 'Sale'}
           </h1>
           <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
-            sale.saleType === 'WHOLESALE' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'
+            sale.saleType === 'WHOLESALE' ? 'bg-tint-ok text-accent-text' : 'bg-tint-mut text-muted'
           }`}>
             {sale.saleType === 'WHOLESALE' ? 'Wholesale' : 'Unit'}
           </span>
         </div>
-        <p className="text-sm text-slate-500">{new Date(sale.createdAt).toLocaleString()}</p>
+        <p className="text-sm text-muted">{new Date(sale.createdAt).toLocaleString()}</p>
       </div>
 
       <section className="card space-y-1">
-        <p className="text-xs font-medium text-slate-500">Customer</p>
-        <p className="font-semibold text-slate-900">{sale.customer.name}</p>
-        {sale.customer.businessName && <p className="text-sm text-slate-600">{sale.customer.businessName}</p>}
-        <p className="text-sm text-slate-500">
+        <p className="text-xs font-medium text-muted">Customer</p>
+        <p className="font-semibold text-ink">{sale.customer.name}</p>
+        {sale.customer.businessName && <p className="text-sm text-muted">{sale.customer.businessName}</p>}
+        <p className="text-sm text-muted">
           {sale.customer.phone}{sale.customer.city ? ` · ${sale.customer.city}` : ''}
         </p>
-        <p className="pt-2 text-xs font-medium text-slate-500">Sold by</p>
-        <p className="text-sm font-medium text-slate-900">{sale.employee.name}</p>
+        <p className="pt-2 text-xs font-medium text-muted">Sold by</p>
+        <p className="text-sm font-medium text-ink">{sale.employee.name}</p>
       </section>
 
       <section className="card space-y-3">
-        <p className="text-xs font-medium text-slate-500">Items</p>
+        <p className="text-xs font-medium text-muted">Items</p>
         <ul className="space-y-3">
           {sale.items.map((item) => (
             <li key={item.id} className="flex items-start justify-between gap-3 text-sm">
               <div className="min-w-0">
-                <p className="truncate font-medium text-slate-900">{item.productName}</p>
-                <p className="text-slate-500">
+                <p className="truncate font-medium text-ink">{item.productName}</p>
+                <p className="text-muted">
                   {item.variantLabel} · {item.sku}
                 </p>
-                <p className="text-slate-500">
+                <p className="text-muted">
                   {item.quantity} × {formatMoney(item.unitPriceApplied)}
                 </p>
               </div>
-              <p className="shrink-0 font-semibold tabular-nums text-slate-900">
+              <p className="shrink-0 font-semibold tabular-nums text-ink">
                 {formatMoney(item.lineTotal)}
               </p>
             </li>
           ))}
         </ul>
 
-        <div className="space-y-1 border-t border-slate-200 pt-3 text-sm">
-          <div className="flex justify-between text-slate-600">
+        <div className="space-y-1 border-t border-line pt-3 text-sm">
+          <div className="flex justify-between text-muted">
             <span>Subtotal</span>
             <span className="tabular-nums">{formatMoney(sale.subtotal)}</span>
           </div>
-          <div className="flex justify-between border-t border-slate-200 pt-1 text-base font-bold text-slate-900">
+          <div className="flex justify-between border-t border-line pt-1 text-base font-bold text-ink">
             <span>Total</span>
             <span className="tabular-nums">{formatMoney(sale.total)}</span>
           </div>
@@ -93,8 +93,8 @@ export function SaleDetail({ saleId, backHref, backLabel }: {
       {sale.invoice ? (
         <section className="card space-y-3">
           <div>
-            <p className="text-xs font-medium text-slate-500">Invoice</p>
-            <p className="font-semibold text-slate-900">{sale.invoice.invoiceNumber}</p>
+            <p className="text-xs font-medium text-muted">Invoice</p>
+            <p className="font-semibold text-ink">{sale.invoice.invoiceNumber}</p>
           </div>
           <div className="flex gap-2">
             {/* Both go through the API, which checks the session before serving
@@ -113,7 +113,7 @@ export function SaleDetail({ saleId, backHref, backLabel }: {
           </div>
         </section>
       ) : (
-        <p className="rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-600">
+        <p className="rounded bg-panel-2 px-4 py-3 text-sm text-muted">
           This sale has no invoice.
         </p>
       )}

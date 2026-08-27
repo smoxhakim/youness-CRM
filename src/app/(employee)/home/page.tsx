@@ -24,18 +24,18 @@ export default async function EmployeeHomePage() {
 
   return (
     <main className="mx-auto max-w-lg space-y-4 p-4">
-      <h1 className="text-xl font-bold tracking-tight text-slate-900">
+      <h1 className="text-xl font-bold tracking-tight text-ink">
         Hello, {user.name.split(' ')[0]}
       </h1>
 
       <section className="grid grid-cols-2 gap-3">
         <div className="card">
-          <p className="text-xs font-medium text-slate-500">Your sales today</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{today._count}</p>
+          <p className="text-xs font-medium text-muted">Your sales today</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-ink">{today._count}</p>
         </div>
         <div className="card">
-          <p className="text-xs font-medium text-slate-500">Your revenue today</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
+          <p className="text-xs font-medium text-muted">Your revenue today</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-ink">
             {formatMoney(today._sum.total ? today._sum.total.toFixed(2) : '0.00')}
           </p>
         </div>

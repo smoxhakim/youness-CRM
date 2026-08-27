@@ -48,19 +48,19 @@ export default function SettingsPage() {
 
   const activeError = formError ?? query.error?.message ?? mutation.error?.message ?? null;
 
-  if (query.isPending) return <main className="mx-auto max-w-lg p-4 text-sm text-slate-500">Loading…</main>;
+  if (query.isPending) return <main className="mx-auto max-w-lg p-4 text-sm text-muted">Loading…</main>;
 
   return (
     <main className="mx-auto max-w-lg space-y-4 p-4">
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-slate-900">Business settings</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="text-xl font-bold tracking-tight text-ink">Business settings</h1>
+        <p className="mt-1 text-sm text-muted">
           These details appear on every invoice you issue.
         </p>
       </div>
 
-      {notice && <p className="rounded-xl bg-green-50 px-4 py-3 text-sm font-medium text-green-700">{notice}</p>}
-      {activeError && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{activeError}</p>}
+      {notice && <p className="rounded bg-tint-ok px-4 py-3 text-sm font-medium text-accent-text">{notice}</p>}
+      {activeError && <p role="alert" className="rounded bg-tint-out px-4 py-3 text-sm font-medium text-danger-text">{activeError}</p>}
 
       <form
         className="card space-y-4"
@@ -78,29 +78,29 @@ export default function SettingsPage() {
         }}
       >
         <div className="space-y-1.5">
-          <label htmlFor="businessName" className="block text-sm font-medium text-slate-700">Business name</label>
+          <label htmlFor="businessName" className="block text-sm font-medium text-ink">Business name</label>
           <input id="businessName" className="field" value={form.businessName} onChange={set('businessName')} />
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="address" className="block text-sm font-medium text-slate-700">Address</label>
+          <label htmlFor="address" className="block text-sm font-medium text-ink">Address</label>
           <textarea id="address" rows={2} className="field py-2" value={form.address} onChange={set('address')} />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <label htmlFor="phone" className="block text-sm font-medium text-slate-700">Phone</label>
+            <label htmlFor="phone" className="block text-sm font-medium text-ink">Phone</label>
             <input id="phone" type="tel" className="field" value={form.phone} onChange={set('phone')} />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="email" className="block text-sm font-medium text-slate-700">Email</label>
+            <label htmlFor="email" className="block text-sm font-medium text-ink">Email</label>
             <input id="email" type="email" autoCapitalize="none" className="field" value={form.email} onChange={set('email')} />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="taxInfo" className="block text-sm font-medium text-slate-700">
-            Tax / registration <span className="font-normal text-slate-400">(optional)</span>
+          <label htmlFor="taxInfo" className="block text-sm font-medium text-ink">
+            Tax / registration <span className="font-normal text-faint">(optional)</span>
           </label>
           <input id="taxInfo" className="field" placeholder="ICE / RC / IF" value={form.taxInfo} onChange={set('taxInfo')} />
         </div>
@@ -113,13 +113,13 @@ export default function SettingsPage() {
         />
 
         <div className="space-y-1.5">
-          <label htmlFor="invoiceNumberPrefix" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="invoiceNumberPrefix" className="block text-sm font-medium text-ink">
             Invoice prefix
           </label>
           <input id="invoiceNumberPrefix" className="field" value={form.invoiceNumberPrefix} onChange={set('invoiceNumberPrefix')} />
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-faint">
             Next invoice will be{' '}
-            <span className="font-semibold text-slate-600">
+            <span className="font-semibold text-muted">
               {(form.invoiceNumberPrefix || 'INV')}-{new Date().getFullYear()}-
               {String(settings?.nextInvoiceSeq ?? 1).padStart(4, '0')}
             </span>

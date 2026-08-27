@@ -20,30 +20,30 @@ export default function EmployeeProductsPage() {
 
   return (
     <main className="mx-auto max-w-lg space-y-4 p-4">
-      <h1 className="text-xl font-bold tracking-tight text-slate-900">Products</h1>
+      <h1 className="text-xl font-bold tracking-tight text-ink">Products</h1>
       <input type="search" className="field" placeholder="Search product or SKU" value={q} onChange={(e) => setQ(e.target.value)} />
 
-      {isPending && <p className="text-sm text-slate-500">Loading…</p>}
+      {isPending && <p className="text-sm text-muted">Loading…</p>}
 
       <ul className="space-y-2">
         {products.map((product) => (
           <li key={product.id} className="card space-y-2">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="truncate font-semibold text-slate-900">{product.name}</p>
-                <p className="truncate text-sm text-slate-500">{product.sku}</p>
+                <p className="truncate font-semibold text-ink">{product.name}</p>
+                <p className="truncate text-sm text-muted">{product.sku}</p>
               </div>
               <div className="shrink-0 text-right text-sm">
-                <p className="font-semibold text-slate-900">{formatMoney(product.unitPrice)}</p>
-                <p className="text-slate-400">{formatMoney(product.wholesalePrice)} wholesale</p>
+                <p className="font-semibold text-ink">{formatMoney(product.unitPrice)}</p>
+                <p className="text-faint">{formatMoney(product.wholesalePrice)} wholesale</p>
               </div>
             </div>
             <ul className="space-y-1">
               {product.variants.map((variant) => (
                 <li key={variant.id} className="flex items-center justify-between gap-2 text-sm">
-                  <span className="truncate text-slate-700">{variant.variantLabel}</span>
+                  <span className="truncate text-ink">{variant.variantLabel}</span>
                   <span className="flex shrink-0 items-center gap-2">
-                    <span className="tabular-nums text-slate-500">{variant.currentStock}</span>
+                    <span className="tabular-nums text-muted">{variant.currentStock}</span>
                     <StockBadge status={variant.status} />
                   </span>
                 </li>

@@ -117,14 +117,14 @@ export default function ProductDetailPage() {
     null;
 
   if (productQuery.isPending) {
-    return <main className="mx-auto max-w-lg p-4 text-sm text-slate-500">Loading…</main>;
+    return <main className="mx-auto max-w-lg p-4 text-sm text-muted">Loading…</main>;
   }
 
   if (!product) {
     return (
       <main className="mx-auto max-w-lg space-y-3 p-4">
-        <Link href="/admin/products" className="text-sm font-medium text-brand-600">← Products</Link>
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+        <Link href="/admin/products" className="text-sm font-medium text-accent-text">← Products</Link>
+        <p role="alert" className="rounded bg-tint-out px-4 py-3 text-sm font-medium text-danger-text">
           {productQuery.error?.message ?? 'Product not found.'}
         </p>
       </main>
@@ -134,51 +134,51 @@ export default function ProductDetailPage() {
   return (
     <main className="mx-auto max-w-lg space-y-4 p-4">
       <div>
-        <Link href="/admin/products" className="text-sm font-medium text-brand-600">← Products</Link>
+        <Link href="/admin/products" className="text-sm font-medium text-accent-text">← Products</Link>
         <div className="mt-2 flex items-start justify-between gap-3">
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">{product.name}</h1>
+          <h1 className="text-xl font-bold tracking-tight text-ink">{product.name}</h1>
           {product.status === 'ARCHIVED' && (
-            <span className="shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-600">
+            <span className="shrink-0 rounded-full bg-panel-2 px-2 py-0.5 text-xs font-semibold text-muted">
               Archived
             </span>
           )}
         </div>
-        <p className="text-sm text-slate-500">{product.sku} · {product.totalStock} units in stock</p>
+        <p className="text-sm text-muted">{product.sku} · {product.totalStock} units in stock</p>
       </div>
 
-      {notice && <p className="rounded-xl bg-green-50 px-4 py-3 text-sm font-medium text-green-700">{notice}</p>}
-      {activeError && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{activeError}</p>}
+      {notice && <p className="rounded bg-tint-ok px-4 py-3 text-sm font-medium text-accent-text">{notice}</p>}
+      {activeError && <p role="alert" className="rounded bg-tint-out px-4 py-3 text-sm font-medium text-danger-text">{activeError}</p>}
 
       <section className="card space-y-3">
-        <h2 className="font-semibold text-slate-900">Variants</h2>
+        <h2 className="font-semibold text-ink">Variants</h2>
         {product.variants.length === 0 && (
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted">
             No variants yet. A product needs at least one before it can be sold.
           </p>
         )}
 
         <ul className="space-y-2">
           {product.variants.map((variant) => (
-            <li key={variant.id} className="rounded-xl border border-slate-200 p-3">
+            <li key={variant.id} className="rounded border border-line p-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="truncate font-medium text-slate-900">{variant.variantLabel}</p>
-                  <p className="text-sm text-slate-500">{variant.currentStock} units</p>
+                  <p className="truncate font-medium text-ink">{variant.variantLabel}</p>
+                  <p className="text-sm text-muted">{variant.currentStock} units</p>
                 </div>
                 <StockBadge status={variant.status} />
               </div>
 
               <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" className="touch-target rounded-lg bg-slate-100 px-3 text-sm font-medium text-slate-700"
+                <button type="button" className="touch-target rounded bg-panel-2 px-3 text-sm font-medium text-ink"
                   onClick={() => { setNotice(null); setFormError(null); setStockAction({ variant, mode: 'add' }); setStockInput({ quantity: '', reason: '' }); }}>
                   Add stock
                 </button>
-                <button type="button" className="touch-target rounded-lg bg-slate-100 px-3 text-sm font-medium text-slate-700"
+                <button type="button" className="touch-target rounded bg-panel-2 px-3 text-sm font-medium text-ink"
                   onClick={() => { setNotice(null); setFormError(null); setStockAction({ variant, mode: 'adjust' }); setStockInput({ quantity: '', reason: '' }); }}>
                   Adjust
                 </button>
                 <button type="button" disabled={deleteVariantMutation.isPending}
-                  className="touch-target rounded-lg px-3 text-sm font-medium text-red-600"
+                  className="touch-target rounded px-3 text-sm font-medium text-danger-text"
                   onClick={() => { setNotice(null); setFormError(null); deleteVariantMutation.mutate(variant.id); }}>
                   Delete
                 </button>
@@ -186,7 +186,7 @@ export default function ProductDetailPage() {
 
               {stockAction?.variant.id === variant.id && (
                 <form
-                  className="mt-3 space-y-2 border-t border-slate-200 pt-3"
+                  className="mt-3 space-y-2 border-t border-line pt-3"
                   onSubmit={(e) => {
                     e.preventDefault();
                     setFormError(null);
@@ -206,7 +206,7 @@ export default function ProductDetailPage() {
                     stockMutation.mutate({ variantId: variant.id, mode: stockAction.mode, quantity: qty, reason: stockInput.reason.trim() });
                   }}
                 >
-                  <p className="text-sm font-medium text-slate-700">
+                  <p className="text-sm font-medium text-ink">
                     {stockAction.mode === 'add' ? 'Add stock' : 'Adjust stock (use a negative number to remove)'}
                   </p>
                   <input inputMode="numeric" className="field" placeholder={stockAction.mode === 'add' ? '100' : '-5'}
@@ -226,7 +226,7 @@ export default function ProductDetailPage() {
         </ul>
 
         <form
-          className="space-y-2 border-t border-slate-200 pt-3"
+          className="space-y-2 border-t border-line pt-3"
           onSubmit={(e) => {
             e.preventDefault();
             setNotice(null);
@@ -238,7 +238,7 @@ export default function ProductDetailPage() {
             });
           }}
         >
-          <p className="text-sm font-medium text-slate-700">Add a variant</p>
+          <p className="text-sm font-medium text-ink">Add a variant</p>
           <input className="field" placeholder='e.g. "Black / XL"' value={newVariant.variantLabel}
             onChange={(e) => setNewVariant((v) => ({ ...v, variantLabel: e.target.value }))} />
           <input inputMode="numeric" className="field" placeholder="Opening stock" value={newVariant.initialStock}
@@ -261,46 +261,46 @@ export default function ProductDetailPage() {
           updateMutation.mutate(parsed.data);
         }}
       >
-        <h2 className="font-semibold text-slate-900">Details</h2>
+        <h2 className="font-semibold text-ink">Details</h2>
 
         <div className="space-y-1.5">
-          <label htmlFor="p-name" className="block text-sm font-medium text-slate-700">Name</label>
+          <label htmlFor="p-name" className="block text-sm font-medium text-ink">Name</label>
           <input id="p-name" className="field" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <label htmlFor="p-sku" className="block text-sm font-medium text-slate-700">SKU</label>
+            <label htmlFor="p-sku" className="block text-sm font-medium text-ink">SKU</label>
             <input id="p-sku" className="field" value={form.sku} onChange={(e) => setForm((f) => ({ ...f, sku: e.target.value }))} />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="p-cat" className="block text-sm font-medium text-slate-700">Category</label>
+            <label htmlFor="p-cat" className="block text-sm font-medium text-ink">Category</label>
             <input id="p-cat" className="field" value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))} />
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <label htmlFor="p-unit" className="block text-sm font-medium text-slate-700">
-              Unit price <span className="font-normal text-slate-400">({formatMoney(product.unitPrice)})</span>
+            <label htmlFor="p-unit" className="block text-sm font-medium text-ink">
+              Unit price <span className="font-normal text-faint">({formatMoney(product.unitPrice)})</span>
             </label>
             <input id="p-unit" inputMode="decimal" className="field" value={form.unitPrice} onChange={(e) => setForm((f) => ({ ...f, unitPrice: e.target.value }))} />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="p-whole" className="block text-sm font-medium text-slate-700">
-              Wholesale <span className="font-normal text-slate-400">({formatMoney(product.wholesalePrice)})</span>
+            <label htmlFor="p-whole" className="block text-sm font-medium text-ink">
+              Wholesale <span className="font-normal text-faint">({formatMoney(product.wholesalePrice)})</span>
             </label>
             <input id="p-whole" inputMode="decimal" className="field" value={form.wholesalePrice} onChange={(e) => setForm((f) => ({ ...f, wholesalePrice: e.target.value }))} />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="p-min" className="block text-sm font-medium text-slate-700">Low-stock threshold</label>
+          <label htmlFor="p-min" className="block text-sm font-medium text-ink">Low-stock threshold</label>
           <input id="p-min" inputMode="numeric" className="field" value={form.minStockLevel} onChange={(e) => setForm((f) => ({ ...f, minStockLevel: e.target.value }))} />
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="p-desc" className="block text-sm font-medium text-slate-700">Description</label>
+          <label htmlFor="p-desc" className="block text-sm font-medium text-ink">Description</label>
           <textarea id="p-desc" rows={3} className="field py-2" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
         </div>
 
@@ -312,10 +312,10 @@ export default function ProductDetailPage() {
       </form>
 
       <section className="card space-y-3">
-        <h2 className="font-semibold text-slate-900">
+        <h2 className="font-semibold text-ink">
           {product.status === 'ACTIVE' ? 'Archive product' : 'Restore product'}
         </h2>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-muted">
           {product.status === 'ACTIVE'
             ? 'Archiving hides it from sales without deleting anything. Past invoices and stock history stay intact.'
             : 'Restoring makes it sellable again.'}
@@ -331,7 +331,7 @@ export default function ProductDetailPage() {
           }}
           className={
             product.status === 'ACTIVE'
-              ? 'touch-target w-full rounded-xl border border-red-200 bg-red-50 px-5 font-semibold text-red-700 transition hover:bg-red-100'
+              ? 'touch-target w-full rounded border border-danger-text bg-tint-out px-5 font-semibold text-danger-text transition hover:bg-tint-out'
               : 'btn-primary w-full'
           }
         >

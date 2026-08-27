@@ -39,8 +39,8 @@ export default function InvoicesPage() {
   return (
     <main className="mx-auto max-w-5xl space-y-4 p-4">
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-slate-900">Invoices</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="text-xl font-bold tracking-tight text-ink">Invoices</h1>
+        <p className="mt-1 text-sm text-muted">
           {isPending ? 'Loading…' : `${data?.summary.count ?? 0} invoices · ${formatMoney(data?.summary.total ?? '0.00')}`}
         </p>
       </div>
@@ -65,21 +65,21 @@ export default function InvoicesPage() {
           <option value="UNIT">Unit</option>
           <option value="WHOLESALE">Wholesale</option>
         </select>
-        <label className="space-y-1 text-xs font-medium text-slate-500">
+        <label className="space-y-1 text-xs font-medium text-muted">
           From
           <input type="date" className="field" value={from} onChange={(e) => setFrom(e.target.value)} />
         </label>
-        <label className="space-y-1 text-xs font-medium text-slate-500">
+        <label className="space-y-1 text-xs font-medium text-muted">
           To
           <input type="date" className="field" value={to} onChange={(e) => setTo(e.target.value)} />
         </label>
       </div>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error.message}</p>
+        <p role="alert" className="rounded bg-tint-out px-4 py-3 text-sm font-medium text-danger-text">{error.message}</p>
       )}
       {!isPending && sales.length === 0 && !error && (
-        <div className="card text-center"><p className="text-sm text-slate-500">No invoices match these filters.</p></div>
+        <div className="card text-center"><p className="text-sm text-muted">No invoices match these filters.</p></div>
       )}
 
       <ul className="list-grid">
@@ -87,18 +87,18 @@ export default function InvoicesPage() {
           <li key={sale.id} className="card space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="truncate font-semibold text-slate-900">
+                <p className="truncate font-semibold text-ink">
                   {sale.invoice?.invoiceNumber}
                 </p>
-                <p className="truncate text-sm text-slate-600">{sale.customer.name}</p>
-                <p className="truncate text-sm text-slate-500">
+                <p className="truncate text-sm text-muted">{sale.customer.name}</p>
+                <p className="truncate text-sm text-muted">
                   {sale.employee.name} · {new Date(sale.createdAt).toLocaleDateString()}
                 </p>
               </div>
               <div className="shrink-0 text-right">
-                <p className="font-bold tabular-nums text-slate-900">{formatMoney(sale.total)}</p>
+                <p className="font-bold tabular-nums text-ink">{formatMoney(sale.total)}</p>
                 <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${
-                  sale.saleType === 'WHOLESALE' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'
+                  sale.saleType === 'WHOLESALE' ? 'bg-tint-ok text-accent-text' : 'bg-tint-mut text-muted'
                 }`}>
                   {sale.saleType === 'WHOLESALE' ? 'Wholesale' : 'Unit'}
                 </span>

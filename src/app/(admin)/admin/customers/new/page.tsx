@@ -42,8 +42,8 @@ export default function NewCustomerPage() {
   return (
     <main className="mx-auto max-w-lg space-y-4 p-4">
       <div>
-        <Link href="/admin/customers" className="text-sm font-medium text-brand-600">← Customers</Link>
-        <h1 className="mt-2 text-xl font-bold tracking-tight text-slate-900">New customer</h1>
+        <Link href="/admin/customers" className="text-sm font-medium text-accent-text">← Customers</Link>
+        <h1 className="mt-2 text-xl font-bold tracking-tight text-ink">New customer</h1>
       </div>
 
       <form
@@ -61,17 +61,17 @@ export default function NewCustomerPage() {
         }}
       >
         <div className="space-y-1.5">
-          <label htmlFor="name" className="block text-sm font-medium text-slate-700">Name</label>
+          <label htmlFor="name" className="block text-sm font-medium text-ink">Name</label>
           <input id="name" className="field" value={form.name} onChange={set('name')} required />
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="phone" className="block text-sm font-medium text-slate-700">Phone</label>
+          <label htmlFor="phone" className="block text-sm font-medium text-ink">Phone</label>
           <input id="phone" type="tel" inputMode="tel" className="field" value={form.phone} onChange={set('phone')} required />
         </div>
 
         {duplicates.length > 0 && (
-          <div className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <div className="rounded bg-tint-low px-4 py-3 text-sm text-amber-text">
             <p className="font-medium">
               {duplicates.length === 1 ? 'A customer already matches this number:' : 'Customers already match this number:'}
             </p>
@@ -89,21 +89,21 @@ export default function NewCustomerPage() {
         )}
 
         <div className="space-y-1.5">
-          <label htmlFor="businessName" className="block text-sm font-medium text-slate-700">
-            Shop / business <span className="font-normal text-slate-400">(optional)</span>
+          <label htmlFor="businessName" className="block text-sm font-medium text-ink">
+            Shop / business <span className="font-normal text-faint">(optional)</span>
           </label>
           <input id="businessName" className="field" value={form.businessName} onChange={set('businessName')} />
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="city" className="block text-sm font-medium text-slate-700">
-            City <span className="font-normal text-slate-400">(optional)</span>
+          <label htmlFor="city" className="block text-sm font-medium text-ink">
+            City <span className="font-normal text-faint">(optional)</span>
           </label>
           <input id="city" className="field" value={form.city} onChange={set('city')} />
         </div>
 
         {errorMessage && (
-          <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{errorMessage}</p>
+          <p role="alert" className="rounded bg-tint-out px-4 py-3 text-sm font-medium text-danger-text">{errorMessage}</p>
         )}
 
         <button type="submit" disabled={mutation.isPending} className="btn-primary w-full">

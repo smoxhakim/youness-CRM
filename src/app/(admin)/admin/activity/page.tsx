@@ -8,13 +8,13 @@ const MODULES = ['all', 'sales', 'inventory', 'products', 'customers', 'employee
 
 /** Colour by module rather than action: there are far fewer, so the feed stays scannable. */
 const MODULE_STYLE: Record<string, string> = {
-  sales: 'bg-blue-100 text-blue-700',
-  inventory: 'bg-amber-100 text-amber-700',
-  products: 'bg-green-100 text-green-700',
-  customers: 'bg-purple-100 text-purple-700',
-  employees: 'bg-rose-100 text-rose-700',
-  settings: 'bg-slate-200 text-slate-700',
-  auth: 'bg-slate-100 text-slate-500'
+  sales: 'bg-tint-mut text-muted',
+  inventory: 'bg-tint-low text-amber-text',
+  products: 'bg-tint-ok text-accent-text',
+  customers: 'bg-tint-ok text-accent-text',
+  employees: 'bg-tint-out text-danger-text',
+  settings: 'bg-panel-2 text-ink',
+  auth: 'bg-panel-2 text-muted'
 };
 
 function relativeTime(iso: string) {
@@ -65,8 +65,8 @@ export default function ActivityPage() {
   return (
     <main className="mx-auto max-w-5xl space-y-4 p-4">
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-slate-900">Activity log</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="text-xl font-bold tracking-tight text-ink">Activity log</h1>
+        <p className="mt-1 text-sm text-muted">
           {isPending ? 'Loading…' : `${data?.total ?? 0} recorded actions. Append-only.`}
         </p>
       </div>
@@ -77,8 +77,8 @@ export default function ActivityPage() {
             key={m}
             type="button"
             onClick={() => changeFilter(() => setModuleName(m))}
-            className={`touch-target shrink-0 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition ${
-              moduleName === m ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700'
+            className={`touch-target shrink-0 whitespace-nowrap rounded px-4 text-sm font-medium transition ${
+              moduleName === m ? 'bg-accent text-white' : 'bg-panel-2 text-ink'
             }`}
           >
             {m === 'all' ? 'All' : m.charAt(0).toUpperCase() + m.slice(1)}
@@ -98,13 +98,13 @@ export default function ActivityPage() {
       </select>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+        <p role="alert" className="rounded bg-tint-out px-4 py-3 text-sm font-medium text-danger-text">
           {error.message}
         </p>
       )}
       {!isPending && entries.length === 0 && !error && (
         <div className="card text-center">
-          <p className="text-sm text-slate-500">Nothing recorded for these filters.</p>
+          <p className="text-sm text-muted">Nothing recorded for these filters.</p>
         </div>
       )}
 
@@ -113,8 +113,8 @@ export default function ActivityPage() {
           <li key={entry.id} className="card">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-sm text-slate-900">{entry.summary}</p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="text-sm text-ink">{entry.summary}</p>
+                <p className="mt-1 text-xs text-muted">
                   {entry.user.name}
                   {entry.user.role === 'SUPER_ADMIN' ? ' · Super Admin' : ''} ·{' '}
                   {new Date(entry.createdAt).toLocaleString()}
@@ -123,12 +123,12 @@ export default function ActivityPage() {
               <div className="shrink-0 text-right">
                 <span
                   className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${
-                    MODULE_STYLE[entry.module] ?? 'bg-slate-100 text-slate-600'
+                    MODULE_STYLE[entry.module] ?? 'bg-panel-2 text-muted'
                   }`}
                 >
                   {entry.module}
                 </span>
-                <p className="mt-1 text-xs text-slate-400">{relativeTime(entry.createdAt)}</p>
+                <p className="mt-1 text-xs text-faint">{relativeTime(entry.createdAt)}</p>
               </div>
             </div>
           </li>
@@ -145,7 +145,7 @@ export default function ActivityPage() {
           >
             Previous
           </button>
-          <span className="text-sm text-slate-500">Page {data.page}</span>
+          <span className="text-sm text-muted">Page {data.page}</span>
           <button
             type="button"
             className="btn-secondary disabled:opacity-40"

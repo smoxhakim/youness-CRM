@@ -28,8 +28,8 @@ export default function ProductsPage() {
     <main className="mx-auto max-w-5xl space-y-4 p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">Products</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-xl font-bold tracking-tight text-ink">Products</h1>
+          <p className="mt-1 text-sm text-muted">
             {isPending ? 'Loading…' : `${products.length} ${products.length === 1 ? 'product' : 'products'}`}
           </p>
         </div>
@@ -46,7 +46,7 @@ export default function ProductsPage() {
         onChange={(e) => setQ(e.target.value)}
       />
 
-      <label className="flex items-center gap-2 text-sm text-slate-600">
+      <label className="flex items-center gap-2 text-sm text-muted">
         <input
           type="checkbox"
           checked={showArchived}
@@ -57,14 +57,14 @@ export default function ProductsPage() {
       </label>
 
       {error && (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+        <p role="alert" className="rounded bg-tint-out px-4 py-3 text-sm font-medium text-danger-text">
           {error.message}
         </p>
       )}
 
       {!isPending && products.length === 0 && !error && (
         <div className="card text-center">
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted">
             {q ? 'No products match that search.' : 'No products yet. Add your first one.'}
           </p>
         </div>
@@ -75,38 +75,38 @@ export default function ProductsPage() {
           <li key={product.id}>
             <Link
               href={`/admin/products/${product.id}`}
-              className="card flex items-start gap-3 transition hover:border-brand-300"
+              className="card flex items-start gap-3 transition hover:border-accent"
             >
               {product.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={product.imageUrl}
                   alt=""
-                  className="h-14 w-14 shrink-0 rounded-lg object-cover"
+                  className="h-14 w-14 shrink-0 rounded object-cover"
                 />
               ) : (
-                <div className="h-14 w-14 shrink-0 rounded-lg bg-slate-100" />
+                <div className="h-14 w-14 shrink-0 rounded bg-panel-2" />
               )}
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="truncate font-semibold text-slate-900">{product.name}</p>
+                  <p className="truncate font-semibold text-ink">{product.name}</p>
                   {product.status === 'ARCHIVED' && (
-                    <span className="shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-600">
+                    <span className="shrink-0 rounded-full bg-panel-2 px-2 py-0.5 text-xs font-semibold text-muted">
                       Archived
                     </span>
                   )}
                 </div>
-                <p className="truncate text-sm text-slate-500">
+                <p className="truncate text-sm text-muted">
                   {product.sku} · {product.category}
                 </p>
-                <p className="mt-1 text-sm text-slate-600">
+                <p className="mt-1 text-sm text-muted">
                   {formatMoney(product.unitPrice)}{' '}
-                  <span className="text-slate-400">unit</span> ·{' '}
+                  <span className="text-faint">unit</span> ·{' '}
                   {formatMoney(product.wholesalePrice)}{' '}
-                  <span className="text-slate-400">wholesale</span>
+                  <span className="text-faint">wholesale</span>
                 </p>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-muted">
                   {product.totalStock} units across {product.variants.length}{' '}
                   {product.variants.length === 1 ? 'variant' : 'variants'}
                 </p>

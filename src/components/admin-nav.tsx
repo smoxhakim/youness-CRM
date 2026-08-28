@@ -2,32 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-
-/**
- * Admin has ten sections and a bottom bar holds five.
- *
- * So the four the owner touches daily live in the bar and the rest sit behind
- * More. On desktop the same sections become a single tab row, because there
- * the width exists and hiding things behind a menu would only add a click.
- */
-export const ADMIN_SECTIONS = [
-  { href: '/admin', label: 'Dashboard', short: 'Home', bar: true },
-  { href: '/admin/sales', label: 'Sales', short: 'Sales', bar: true },
-  { href: '/admin/inventory', label: 'Inventory', short: 'Stock', bar: true },
-  { href: '/admin/invoices', label: 'Invoices', short: 'Invoices', bar: true },
-  { href: '/admin/products', label: 'Products' },
-  { href: '/admin/stock-movements', label: 'Movements' },
-  { href: '/admin/customers', label: 'Customers' },
-  { href: '/admin/employees', label: 'Employees' },
-  { href: '/admin/activity', label: 'Activity' },
-  { href: '/admin/settings', label: 'Settings' }
-];
-
-function isActive(pathname: string, href: string) {
-  // /admin would otherwise match every admin page.
-  if (href === '/admin') return pathname === '/admin';
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
+import { ADMIN_SECTIONS, isAdminSectionActive as isActive } from '@/lib/adminSections';
 
 export function AdminTabs() {
   const pathname = usePathname();

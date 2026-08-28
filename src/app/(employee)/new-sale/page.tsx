@@ -194,13 +194,17 @@ export default function NewSalePage() {
 
       {step === 'DONE' && (
         <section className="space-y-4">
-          <div className="card text-center">
-            <p className="text-3xl" aria-hidden>✓</p>
-            <p className="mt-2 text-lg font-bold text-ink">Sale completed</p>
-            <p className="mt-1 text-sm text-muted">
-              {unitCount} {unitCount === 1 ? 'unit' : 'units'} · {formatMoney(cartTotal)}
+          {/* The peak of the flow: the employee needs to know it worked from
+              arm's length, without reading. */}
+          <div className="tile-hero text-center">
+            <p className="text-4xl font-extrabold leading-none" aria-hidden>✓</p>
+            <p className="mt-2.5 font-cond text-[23px] font-bold uppercase tracking-[.05em]">
+              Sale completed
             </p>
-            <p className="mt-1 text-sm text-muted">Stock has been updated.</p>
+            <p className="num-hero mt-3">{formatMoney(cartTotal)}</p>
+            <p className="mt-1.5 text-[10.5px] uppercase tracking-[.08em] opacity-60">
+              {unitCount} {unitCount === 1 ? 'unit' : 'units'} · stock updated
+            </p>
           </div>
 
           {completedSaleId && (

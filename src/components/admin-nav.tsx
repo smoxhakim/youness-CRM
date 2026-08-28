@@ -42,18 +42,16 @@ export function AdminBottomNav() {
           <Link
             key={s.href}
             href={s.href}
-            className={`flex h-16 flex-1 items-center justify-center font-cond text-[10.5px] font-semibold uppercase tracking-[.08em] transition ${
-              isActive(pathname, s.href) ? 'text-accent-text' : 'text-muted'
-            }`}
+            className={`h-16 ${isActive(pathname, s.href) ? 'navitem-on' : 'navitem'}`}
+            aria-current={isActive(pathname, s.href) ? 'page' : undefined}
           >
             {s.short}
           </Link>
         ))}
         <Link
           href="/admin/more"
-          className={`flex h-16 flex-1 items-center justify-center font-cond text-[10.5px] font-semibold uppercase tracking-[.08em] transition ${
-            moreActive ? 'text-accent-text' : 'text-muted'
-          }`}
+          className={`h-16 ${moreActive ? 'navitem-on' : 'navitem'}`}
+          aria-current={moreActive ? 'page' : undefined}
         >
           More
         </Link>

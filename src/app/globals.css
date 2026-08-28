@@ -203,6 +203,21 @@
     @apply pill bg-accent text-accent-ink;
   }
 
+  /* --- bottom nav ------------------------------------------- */
+  /*
+   * The active item must not be signalled by colour alone. In dark, lime on
+   * grey is obvious; in light the accent becomes dark olive and sits at almost
+   * the same visual weight as muted grey, so "which page am I on" disappears.
+   * Shape (top bar) + tint + weight carry it, with colour as reinforcement.
+   */
+  .navitem {
+    @apply relative flex flex-1 items-center justify-center border-t-[3px] border-transparent
+           font-cond text-[10.5px] font-semibold uppercase tracking-[.08em] text-muted transition;
+  }
+  .navitem-on {
+    @apply navitem border-accent-text bg-tint-ok font-extrabold text-accent-text;
+  }
+
   /* --- lists ------------------------------------------------ */
   .row {
     @apply flex items-center gap-3 border-b border-line px-4 py-3.5 last:border-b-0;

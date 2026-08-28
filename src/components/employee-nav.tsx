@@ -42,9 +42,8 @@ export function EmployeeNav() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex h-16 flex-1 items-center justify-center font-cond text-[10.5px] font-semibold uppercase tracking-[.08em] transition ${
-                active ? 'text-accent-text' : 'text-muted'
-              }`}
+              className={`h-16 ${active ? 'navitem-on' : 'navitem'}`}
+              aria-current={active ? 'page' : undefined}
             >
               {item.label}
             </Link>

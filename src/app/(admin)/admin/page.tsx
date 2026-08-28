@@ -16,28 +16,43 @@ function StatCard({
   value: string;
   hint?: string;
   href?: string;
-  tone?: 'default' | 'warn';
+  /** `hero` is the one figure the owner should see first on opening the app. */
+  tone?: 'default' | 'warn' | 'hero';
 }) {
+  const hero = tone === 'hero';
+
   const body = (
     <>
-      <p className="text-sm font-medium text-muted">{label}</p>
+      <p className={hero ? 'label text-accent-ink opacity-70' : 'label'}>{label}</p>
       <p
-        className={`mt-1 text-xl font-bold tabular-nums lg:text-2xl ${
-          tone === 'warn' && value !== '0' ? 'text-amber-text' : 'text-ink'
+        className={`mt-1.5 ${hero ? 'num-hero' : 'num-lg'} ${
+          !hero && tone === 'warn' && value !== '0' ? 'text-amber-text' : ''
         }`}
       >
         {value}
       </p>
-      {hint && <p className="mt-1 text-xs text-faint">{hint}</p>}
+      {hint && (
+        <p
+          className={`mt-1.5 text-[10.5px] uppercase tracking-[.08em] ${
+            hero ? 'text-accent-ink opacity-60' : 'text-muted'
+          }`}
+        >
+          {hint}
+        </p>
+      )}
     </>
   );
 
+  // 44px digits do not fit a half-width tile on a 390px phone: "0.00 DH"
+  // wraps onto two lines. The hero takes the whole row there instead.
+  const shell = hero ? 'tile-hero col-span-2 lg:col-span-1' : 'tile';
+
   return href ? (
-    <Link href={href} className="card transition hover:border-accent">
+    <Link href={href} className={`${shell} transition hover:opacity-95`}>
       {body}
     </Link>
   ) : (
-    <div className="card">{body}</div>
+    <div className={shell}>{body}</div>
   );
 }
 
@@ -55,7 +70,7 @@ export default function AdminDashboardPage() {
   return (
     <main className="mx-auto max-w-5xl space-y-6 p-4">
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-ink">Dashboard</h1>
+        <h1 className="h-page">Dashboard</h1>
         <p className="mt-1 text-sm text-muted">
           Today, plus the last {s?.windowDays ?? 30} days.
         </p>
@@ -76,6 +91,7 @@ export default function AdminDashboardPage() {
               value={formatMoney(s.today.revenue)}
               hint="Since midnight"
               href="/admin/sales"
+              tone="hero"
             />
             <StatCard
               label="Today's sales"
@@ -119,7 +135,7 @@ export default function AdminDashboardPage() {
           </section>
 
           <section className="card">
-            <h2 className="font-semibold text-ink">Top products</h2>
+            <h2 className="h-section">Top products</h2>
             <p className="mt-1 text-sm text-muted">By units sold, last {s.windowDays} days.</p>
 
             {s.topProducts.length === 0 ? (
@@ -152,7 +168,7 @@ export default function AdminDashboardPage() {
           </section>
 
           <section className="card">
-            <h2 className="font-semibold text-ink">Sales by employee</h2>
+            <h2 className="h-section">Sales by employee</h2>
             <p className="mt-1 text-sm text-muted">Last {s.windowDays} days.</p>
 
             {s.salesByEmployee.length === 0 ? (

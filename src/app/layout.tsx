@@ -40,7 +40,13 @@ const themeScript = `(function(){try{if(localStorage.getItem('crm-theme')==='lig
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${archivo.variable} ${archivoNarrow.variable}`}>
+    <html
+      lang="en"
+      className={`${archivo.variable} ${archivoNarrow.variable}`}
+      // The inline script below sets data-theme before paint, which React
+      // cannot know about when it diffs the server markup.
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

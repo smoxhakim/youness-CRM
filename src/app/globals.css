@@ -134,11 +134,14 @@
 
   /* Numbers are the loudest thing on any screen: they are what people
      actually read. */
+  /* Money strings are long ("4,130.00 DH"). These scale so a full amount
+     stays on one line in a half-width tile on a 390px phone, then grow where
+     the room exists. A wrapped number reads as two numbers. */
   .num-hero {
-    @apply tabular text-[44px] font-extrabold leading-none;
+    @apply tabular text-[38px] font-extrabold leading-none sm:text-[44px];
   }
   .num-lg {
-    @apply tabular text-[30px] font-extrabold leading-none;
+    @apply tabular text-[23px] font-extrabold leading-none sm:text-[30px];
   }
   .num-md {
     @apply tabular text-xl font-bold;

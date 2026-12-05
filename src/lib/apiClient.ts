@@ -16,10 +16,13 @@ export class ApiClientError extends Error {
 }
 
 export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
+  // FormData must go without a Content-Type so the browser sets
+  // multipart/form-data with its boundary; forcing JSON here breaks uploads.
+  const isJsonBody = Boolean(init?.body) && !(init?.body instanceof FormData);
   const res = await fetch(url, {
     ...init,
     headers: {
-      ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(isJsonBody ? { 'Content-Type': 'application/json' } : {}),
       ...init?.headers
     }
   });

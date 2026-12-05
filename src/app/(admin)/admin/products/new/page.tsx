@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch, ApiClientError, type Product } from '@/lib/apiClient';
 import { createProductSchema } from '@/lib/schemas/product';
 import { ImageField } from '@/components/image-field';
+import { ScanButton } from '@/components/scan-button';
 
 export default function NewProductPage() {
   const router = useRouter();
@@ -25,6 +26,14 @@ export default function NewProductPage() {
     minStockLevel: '0'
   });
   const [formError, setFormError] = useState<string | null>(null);
+
+  // "Create product" after scanning an unknown code arrives with ?barcode=.
+  // Read once on mount rather than via useSearchParams, which would force a
+  // Suspense boundary around the whole page.
+  useEffect(() => {
+    const barcode = new URLSearchParams(window.location.search).get('barcode')?.trim();
+    if (barcode) setForm((f) => ({ ...f, barcode }));
+  }, []);
 
   const mutation = useMutation({
     mutationFn: (body: unknown) =>
@@ -91,15 +100,15 @@ export default function NewProductPage() {
         <div className="grid grid-cols-3 gap-3">
           <div className="space-y-1.5">
             <label htmlFor="costPrice" className="block text-sm font-medium text-ink">Cost price</label>
-            <input id="costPrice" inputMode="decimal" className="field" placeholder="20" value={form.costPrice} onChange={set('costPrice')} required />
+            <input id="costPrice" inputMode="decimal" className="field" placeholder="0.00" value={form.costPrice} onChange={set('costPrice')} required />
           </div>
           <div className="space-y-1.5">
             <label htmlFor="unitPrice" className="block text-sm font-medium text-ink">Unit price</label>
-            <input id="unitPrice" inputMode="decimal" className="field" placeholder="50" value={form.unitPrice} onChange={set('unitPrice')} required />
+            <input id="unitPrice" inputMode="decimal" className="field" placeholder="0.00" value={form.unitPrice} onChange={set('unitPrice')} required />
           </div>
           <div className="space-y-1.5">
             <label htmlFor="wholesalePrice" className="block text-sm font-medium text-ink">Wholesale price</label>
-            <input id="wholesalePrice" inputMode="decimal" className="field" placeholder="30" value={form.wholesalePrice} onChange={set('wholesalePrice')} required />
+            <input id="wholesalePrice" inputMode="decimal" className="field" placeholder="0.00" value={form.wholesalePrice} onChange={set('wholesalePrice')} required />
           </div>
         </div>
         <p className="-mt-2 text-xs text-faint">Cost price is only visible to admins.</p>
@@ -108,7 +117,15 @@ export default function NewProductPage() {
           <label htmlFor="barcode" className="block text-sm font-medium text-ink">
             Barcode <span className="font-normal text-faint">(optional)</span>
           </label>
-          <input id="barcode" className="field" autoComplete="off" value={form.barcode} onChange={set('barcode')} />
+          <div className="flex gap-2">
+            <input id="barcode" className="field flex-1" autoComplete="off" value={form.barcode} onChange={set('barcode')} />
+            <ScanButton
+              aria-label="Scan barcode"
+              title="Scan product barcode"
+              className="shrink-0"
+              onCode={(code) => setForm((f) => ({ ...f, barcode: code }))}
+            />
+          </div>
         </div>
 
         <div className="space-y-1.5">

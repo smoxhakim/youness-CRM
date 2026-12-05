@@ -203,6 +203,32 @@ export type DashboardSummary = {
   }>;
 };
 
+export type SalePeriod = 'today' | '7d' | '30d';
+
+export type SaleTypeProduct = {
+  productId: string;
+  name: string;
+  sku: string;
+  unitsSold: number;
+  revenue: string;
+};
+
+export type SaleTypeBlock = {
+  revenue: string;
+  sales: number;
+  unitsSold: number;
+  products: SaleTypeProduct[];
+};
+
+export type SaleTypesSummary = {
+  period: SalePeriod;
+  timezone: string;
+  since: string;
+  total: { revenue: string; sales: number; unitsSold: number };
+  wholesale: SaleTypeBlock;
+  unit: SaleTypeBlock;
+};
+
 export type ActivityEntry = {
   id: string;
   action: string;

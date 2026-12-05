@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch, type DashboardSummary } from '@/lib/apiClient';
 import { formatMoney } from '@/lib/money';
+import { SaleTypesPanel } from '@/components/sale-types-panel';
 
 function StatCard({
   label,
@@ -113,6 +114,8 @@ export default function AdminDashboardPage() {
               href="/admin/invoices"
             />
           </section>
+
+          <SaleTypesPanel />
 
           <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <StatCard label="Customers" value={String(s.counts.customers)} href="/admin/customers" />

@@ -1,11 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch, type Customer, type Product, type Variant } from '@/lib/apiClient';
 import { formatMoney } from '@/lib/money';
 import { createCustomerSchema } from '@/lib/schemas/customer';
+import { ScanToCartButton } from '@/components/scan-sale';
 
 type SaleStep = 'TYPE' | 'PRODUCTS' | 'CUSTOMER' | 'REVIEW' | 'DONE';
 type SaleType = 'UNIT' | 'WHOLESALE';
@@ -258,6 +259,7 @@ function ProductStep({
 }) {
   const [q, setQ] = useState('');
   const [openProduct, setOpenProduct] = useState<Product | null>(null);
+  const cartRef = useRef<HTMLDivElement>(null);
 
   const { data, isPending } = useQuery({
     queryKey: ['products', q],
@@ -297,16 +299,24 @@ function ProductStep({
 
   return (
     <section className="space-y-3">
-      <input
-        type="search"
-        className="field"
-        placeholder="Search product or SKU"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-      />
+      <div className="flex gap-2">
+        <input
+          type="search"
+          className="field min-w-0 flex-1"
+          placeholder="Search product or SKU"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+        <ScanToCartButton
+          saleType={saleType}
+          inCartQty={(variantId) => cart.find((l) => l.variantId === variantId)?.quantity ?? 0}
+          onAdd={addToCart}
+          onViewCart={() => cartRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        />
+      </div>
 
       {cart.length > 0 && (
-        <div className="card space-y-2">
+        <div ref={cartRef} className="card scroll-mt-4 space-y-2">
           <p className="text-xs font-medium text-muted">
             Cart · {unitCount} {unitCount === 1 ? 'unit' : 'units'}
           </p>

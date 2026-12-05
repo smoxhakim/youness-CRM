@@ -68,8 +68,21 @@ When someone leaves, **deactivate** rather than delete. Deactivation blocks
 sign-in immediately, including any session they already have open, while their
 sales, invoices and stock movements stay on the books.
 
+## Deploy
+
+Targets Vercel (app) and Neon (Postgres). Vercel runs `npm run vercel-build`,
+which applies pending migrations (`prisma migrate deploy`) before `next build`;
+`postinstall` generates the Prisma client. Set these env vars in Vercel:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | Neon **pooled** connection string (host contains `-pooler`) |
+| `DIRECT_URL` | Neon **direct** connection string, used by migrations |
+| `NEXTAUTH_SECRET` | Long random string, e.g. `openssl rand -base64 32` |
+| `NEXTAUTH_URL` | The exact production origin, e.g. `https://crm.example.com` |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token, for logos, product images and invoice PDFs |
+
 ## Notes for the next dev
-- This is a **skeleton**: routes/components have signatures + TODOs, not full logic.
 - The highest-risk piece is `src/lib/saleEngine.ts` (transactional stock deduction). Implement with `SELECT ... FOR UPDATE` semantics via Prisma interactive transactions before anything else in the sales flow.
 - All permission checks must live in `src/lib/authz.ts` and be called from every API route — never trust client-sent role/employeeId.
 - See TODO.md for the milestone roadmap.

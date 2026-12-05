@@ -14,7 +14,9 @@
     "db:down": "docker compose down",
     "db:studio": "prisma studio",
     "typecheck": "tsc --noEmit",
-    "build:check": "NEXT_BUILD_DIR=.next-verify next build"
+    "build:check": "NEXT_BUILD_DIR=.next-verify next build",
+    "postinstall": "prisma generate",
+    "vercel-build": "prisma migrate deploy && next build"
   },
   "dependencies": {
     "next": "^14.2.0",

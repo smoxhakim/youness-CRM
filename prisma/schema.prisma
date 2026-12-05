@@ -5,7 +5,9 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  url       = env("DATABASE_URL")
+  // Migrations need a direct (non-pooled) connection; the app uses the pooled URL.
+  directUrl = env("DIRECT_URL")
 }
 
 enum UserRole {

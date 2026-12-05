@@ -12,6 +12,13 @@ const nextConfig = {
       { protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }
     ]
   },
+  // Explicit so a platform default can never block the barcode scanner: the
+  // camera is allowed for this origin only, and for no embedded third party.
+  async headers() {
+    return [
+      { source: '/:path*', headers: [{ key: 'Permissions-Policy', value: 'camera=(self)' }] }
+    ];
+  },
   experimental: {
     serverActions: { bodySizeLimit: '4mb' }
   }

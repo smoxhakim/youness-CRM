@@ -9,6 +9,7 @@ import { formatMoney } from '@/lib/money';
 import { updateProductSchema } from '@/lib/schemas/product';
 import { StockBadge } from '@/components/stock-badge';
 import { ImageField } from '@/components/image-field';
+import { ScanButton } from '@/components/scan-button';
 
 type StockAction = { variant: Variant; mode: 'add' | 'adjust' } | null;
 
@@ -312,7 +313,15 @@ export default function ProductDetailPage() {
           <label htmlFor="p-barcode" className="block text-sm font-medium text-ink">
             Barcode <span className="font-normal text-faint">(optional)</span>
           </label>
-          <input id="p-barcode" className="field" autoComplete="off" value={form.barcode} onChange={(e) => setForm((f) => ({ ...f, barcode: e.target.value }))} />
+          <div className="flex gap-2">
+            <input id="p-barcode" className="field flex-1" autoComplete="off" value={form.barcode} onChange={(e) => setForm((f) => ({ ...f, barcode: e.target.value }))} />
+            <ScanButton
+              aria-label="Scan barcode"
+              title="Scan product barcode"
+              className="shrink-0"
+              onCode={(code) => setForm((f) => ({ ...f, barcode: code }))}
+            />
+          </div>
         </div>
 
         <div className="space-y-1.5">

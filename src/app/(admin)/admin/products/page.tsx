@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch, type Product } from '@/lib/apiClient';
 import { formatMoney } from '@/lib/money';
-import { StockBadge } from '@/components/stock-badge';
+import { ScanRestockButton } from '@/components/scan-restock';
 
 export default function ProductsPage() {
   const [q, setQ] = useState('');
@@ -33,9 +33,12 @@ export default function ProductsPage() {
             {isPending ? 'Loading…' : `${products.length} ${products.length === 1 ? 'product' : 'products'}`}
           </p>
         </div>
-        <Link href="/admin/products/new" className="btn-primary">
-          Add
-        </Link>
+        <div className="flex shrink-0 gap-2">
+          <ScanRestockButton />
+          <Link href="/admin/products/new" className="btn-primary">
+            Add
+          </Link>
+        </div>
       </div>
 
       <input

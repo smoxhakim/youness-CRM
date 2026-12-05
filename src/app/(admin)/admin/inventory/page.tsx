@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { apiFetch, type InventoryRow } from '@/lib/apiClient';
 import { formatMoney } from '@/lib/money';
 import { StockBadge } from '@/components/stock-badge';
+import { ScanRestockButton } from '@/components/scan-restock';
 
 type Counts = { total: number; lowStock: number; outOfStock: number };
 
@@ -35,11 +36,14 @@ export default function InventoryPage() {
 
   return (
     <main className="mx-auto max-w-5xl space-y-4 p-4">
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-ink">Inventory</h1>
-        <p className="mt-1 text-sm text-muted">
-          {isPending ? 'Loading…' : `${counts?.total ?? 0} variants tracked`}
-        </p>
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-ink">Inventory</h1>
+          <p className="mt-1 text-sm text-muted">
+            {isPending ? 'Loading…' : `${counts?.total ?? 0} variants tracked`}
+          </p>
+        </div>
+        <ScanRestockButton />
       </div>
 
       {counts && (

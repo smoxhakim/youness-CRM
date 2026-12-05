@@ -104,7 +104,9 @@ export default function ProductsPage() {
                   {formatMoney(product.unitPrice)}{' '}
                   <span className="text-faint">unit</span> ·{' '}
                   {formatMoney(product.wholesalePrice)}{' '}
-                  <span className="text-faint">wholesale</span>
+                  <span className="text-faint">wholesale</span> ·{' '}
+                  {product.costPrice ? formatMoney(product.costPrice) : '—'}{' '}
+                  <span className="text-faint">cost</span>
                 </p>
                 <p className="mt-1 text-sm text-muted">
                   {product.totalStock} units across {product.variants.length}{' '}

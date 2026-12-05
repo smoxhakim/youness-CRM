@@ -8,6 +8,19 @@ const priceField = z
     message: 'Enter a price like 30 or 30.50.'
   });
 
+/**
+ * Optional barcode. Empty string clears it (null); otherwise 4-64 chars of
+ * letters, digits and hyphen. Kept as typed (no case folding) so it matches
+ * what a scanner will later emit.
+ */
+const barcodeField = z
+  .union([z.string(), z.null()])
+  .transform((v) => (v == null ? '' : v.trim()))
+  .refine((v) => v === '' || /^[A-Za-z0-9-]{4,64}$/.test(v), {
+    message: 'Barcode must be 4-64 letters, digits or hyphens.'
+  })
+  .transform((v) => (v === '' ? null : v));
+
 const nameField = z.string().trim().min(2, 'Name must be at least 2 characters.').max(160);
 const skuField = z
   .string()
@@ -28,6 +41,8 @@ export const createProductSchema = z
     imageUrl: z.string().trim().max(500).optional().or(z.literal('')),
     unitPrice: priceField,
     wholesalePrice: priceField,
+    costPrice: priceField,
+    barcode: barcodeField.optional(),
     minStockLevel: z.coerce.number().int().min(0).max(1_000_000).default(0)
   })
   .strict();
@@ -41,6 +56,8 @@ export const updateProductSchema = z
     imageUrl: z.string().trim().max(500).optional().or(z.literal('')),
     unitPrice: priceField.optional(),
     wholesalePrice: priceField.optional(),
+    costPrice: priceField.optional(),
+    barcode: barcodeField.optional(),
     minStockLevel: z.coerce.number().int().min(0).max(1_000_000).optional(),
     status: z.enum(['ACTIVE', 'ARCHIVED']).optional()
   })

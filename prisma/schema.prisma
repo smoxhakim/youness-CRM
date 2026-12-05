@@ -63,6 +63,10 @@ model Product {
   imageUrl       String?
   unitPrice      Decimal
   wholesalePrice Decimal
+  /// Admin-only. Nullable so products created before cost tracking survive.
+  costPrice      Decimal?
+  /// Optional, unique. No scanning yet; typed in by an admin.
+  barcode        String?        @unique
   minStockLevel  Int            @default(0)
   status         ProductStatus  @default(ACTIVE)
   createdAt      DateTime       @default(now())
@@ -142,6 +146,8 @@ model SaleItem {
   variant           ProductVariant @relation(fields: [variantId], references: [id])
   quantity          Int
   unitPriceApplied  Decimal
+  /// Admin-only snapshot of Product.costPrice at sale time. Never recomputed.
+  unitCostApplied   Decimal?
   lineTotal         Decimal
 }
 

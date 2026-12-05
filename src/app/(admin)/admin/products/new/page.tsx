@@ -20,6 +20,8 @@ export default function NewProductPage() {
     imageUrl: '',
     unitPrice: '',
     wholesalePrice: '',
+    costPrice: '',
+    barcode: '',
     minStockLevel: '0'
   });
   const [formError, setFormError] = useState<string | null>(null);
@@ -86,7 +88,11 @@ export default function NewProductPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-3 gap-3">
+          <div className="space-y-1.5">
+            <label htmlFor="costPrice" className="block text-sm font-medium text-ink">Cost price</label>
+            <input id="costPrice" inputMode="decimal" className="field" placeholder="20" value={form.costPrice} onChange={set('costPrice')} required />
+          </div>
           <div className="space-y-1.5">
             <label htmlFor="unitPrice" className="block text-sm font-medium text-ink">Unit price</label>
             <input id="unitPrice" inputMode="decimal" className="field" placeholder="50" value={form.unitPrice} onChange={set('unitPrice')} required />
@@ -95,6 +101,14 @@ export default function NewProductPage() {
             <label htmlFor="wholesalePrice" className="block text-sm font-medium text-ink">Wholesale price</label>
             <input id="wholesalePrice" inputMode="decimal" className="field" placeholder="30" value={form.wholesalePrice} onChange={set('wholesalePrice')} required />
           </div>
+        </div>
+        <p className="-mt-2 text-xs text-faint">Cost price is only visible to admins.</p>
+
+        <div className="space-y-1.5">
+          <label htmlFor="barcode" className="block text-sm font-medium text-ink">
+            Barcode <span className="font-normal text-faint">(optional)</span>
+          </label>
+          <input id="barcode" className="field" autoComplete="off" value={form.barcode} onChange={set('barcode')} />
         </div>
 
         <div className="space-y-1.5">

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { costVisibility } from '@/lib/products';
 import { prisma } from '@/lib/prisma';
 import { logActivity } from '@/lib/activity';
 import { requireAdmin, handleRouteError, ApiError } from '@/lib/authz';
@@ -51,7 +52,7 @@ export async function POST(req: NextRequest, { params }: Params) {
       });
     });
 
-    return NextResponse.json({ variant: serializeInventoryRow(row) });
+    return NextResponse.json({ variant: serializeInventoryRow(row, costVisibility(admin)) });
   } catch (err) {
     return handleRouteError(err);
   }

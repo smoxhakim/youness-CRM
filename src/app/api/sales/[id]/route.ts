@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { costVisibility } from '@/lib/products';
 import { requireSession, scopeToOwner, handleRouteError } from '@/lib/authz';
 import { loadSale, serializeSale } from '@/lib/sales';
 
@@ -14,7 +15,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
     // Employees may only open their own sales; admin sees everything.
     scopeToOwner(session, sale.employeeId);
 
-    return NextResponse.json({ sale: serializeSale(sale) });
+    return NextResponse.json({ sale: serializeSale(sale, costVisibility(session)) });
   } catch (err) {
     return handleRouteError(err);
   }

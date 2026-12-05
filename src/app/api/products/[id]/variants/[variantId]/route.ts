@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { logActivity } from '@/lib/activity';
 import { requireAdmin, handleRouteError, ApiError } from '@/lib/authz';
-import { PRODUCT_INCLUDE, loadProduct, serializeProduct } from '@/lib/products';
+import { PRODUCT_INCLUDE, loadProduct, serializeProduct, costVisibility } from '@/lib/products';
 import { updateVariantSchema } from '@/lib/schemas/product';
 
 export const dynamic = 'force-dynamic';
@@ -50,7 +50,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       return tx.product.findUniqueOrThrow({ where: { id: product.id }, include: PRODUCT_INCLUDE });
     });
 
-    return NextResponse.json({ product: serializeProduct(updated) });
+    return NextResponse.json({ product: serializeProduct(updated, costVisibility(admin)) });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
       return handleRouteError(ApiError.conflict('That variant already exists for this product.'));
@@ -101,7 +101,7 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
       return tx.product.findUniqueOrThrow({ where: { id: product.id }, include: PRODUCT_INCLUDE });
     });
 
-    return NextResponse.json({ product: serializeProduct(updated) });
+    return NextResponse.json({ product: serializeProduct(updated, costVisibility(admin)) });
   } catch (err) {
     return handleRouteError(err);
   }

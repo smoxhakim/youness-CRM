@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { costVisibility } from '@/lib/products';
 import { Prisma, type SaleType } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { createSale } from '@/lib/saleEngine';
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest) {
     }
 
     const sale = await loadSale(saleId);
-    return NextResponse.json({ sale: serializeSale(sale) }, { status: 201 });
+    return NextResponse.json({ sale: serializeSale(sale, costVisibility(session)) }, { status: 201 });
   } catch (err) {
     return handleRouteError(err);
   }
@@ -111,7 +112,7 @@ export async function GET(req: NextRequest) {
     ]);
 
     return NextResponse.json({
-      sales: sales.map(serializeSale),
+      sales: sales.map((s) => serializeSale(s, costVisibility(session))),
       summary: {
         count: aggregate._count,
         total: aggregate._sum.total ? aggregate._sum.total.toFixed(2) : '0.00'

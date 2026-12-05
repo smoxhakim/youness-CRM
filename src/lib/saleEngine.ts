@@ -128,6 +128,8 @@ export async function createSale(input: CreateSaleInput) {
             quantity: line.item.quantity,
             // Snapshot: a later price change must never rewrite history.
             unitPriceApplied: line.unitPrice,
+            // Cost snapshot from the product read inside this transaction. Admin-only.
+            unitCostApplied: line.variant.product.costPrice,
             lineTotal: line.lineTotal
           }))
         }

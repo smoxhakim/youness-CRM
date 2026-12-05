@@ -90,7 +90,8 @@ export default function InventoryPage() {
                   <span className="text-faint"> · threshold {row.minStockLevel}</span>
                 </p>
                 <p className="text-sm text-faint">
-                  {formatMoney(row.unitPrice)} unit · {formatMoney(row.wholesalePrice)} wholesale
+                  {formatMoney(row.unitPrice)} unit · {formatMoney(row.wholesalePrice)} wholesale ·{' '}
+                  {row.costPrice ? formatMoney(row.costPrice) : '—'} cost
                 </p>
               </div>
               <StockBadge status={row.status} />

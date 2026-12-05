@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from './prisma';
 import { ApiError } from './authz';
 import { toMoneyString } from './money';
+import type { CostVisibility } from './products';
 
 export const SALE_INCLUDE = {
   customer: { select: { id: true, name: true, phone: true, businessName: true, city: true } },
@@ -22,7 +23,7 @@ type SaleRecord = Prisma.SaleGetPayload<{ include: typeof SALE_INCLUDE }>;
 
 export type SerializedSale = ReturnType<typeof serializeSale>;
 
-export function serializeSale(sale: SaleRecord) {
+export function serializeSale(sale: SaleRecord, { includeCost }: CostVisibility) {
   return {
     id: sale.id,
     saleType: sale.saleType,
@@ -43,6 +44,13 @@ export function serializeSale(sale: SaleRecord) {
       variantLabel: item.variant.variantLabel,
       quantity: item.quantity,
       unitPriceApplied: toMoneyString(item.unitPriceApplied),
+      // Admin-only snapshot; omitted entirely (not nulled) for employees.
+      ...(includeCost
+        ? {
+            unitCostApplied:
+              item.unitCostApplied === null ? null : toMoneyString(item.unitCostApplied)
+          }
+        : {}),
       lineTotal: toMoneyString(item.lineTotal)
     })),
     itemCount: sale.items.length,

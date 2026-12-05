@@ -65,6 +65,9 @@ export type Product = {
   imageUrl: string | null;
   unitPrice: string;
   wholesalePrice: string;
+  /** Sent to admins only; absent for employees. null when never set. */
+  costPrice?: string | null;
+  barcode: string | null;
   minStockLevel: number;
   status: 'ACTIVE' | 'ARCHIVED';
   createdAt: string;
@@ -84,6 +87,9 @@ export type InventoryRow = {
   imageUrl: string | null;
   unitPrice: string;
   wholesalePrice: string;
+  /** Sent to admins only. */
+  costPrice?: string | null;
+  barcode: string | null;
   minStockLevel: number;
   productStatus: 'ACTIVE' | 'ARCHIVED';
 };
@@ -133,6 +139,8 @@ export type SaleItem = {
   variantLabel: string;
   quantity: number;
   unitPriceApplied: string;
+  /** Sent to admins only. */
+  unitCostApplied?: string | null;
   lineTotal: string;
 };
 

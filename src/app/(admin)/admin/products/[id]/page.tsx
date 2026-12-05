@@ -18,7 +18,7 @@ export default function ProductDetailPage() {
 
   const [form, setForm] = useState({
     name: '', sku: '', category: '', description: '', imageUrl: '',
-    unitPrice: '', wholesalePrice: '', minStockLevel: '0'
+    unitPrice: '', wholesalePrice: '', costPrice: '', barcode: '', minStockLevel: '0'
   });
   const [newVariant, setNewVariant] = useState({ variantLabel: '', initialStock: '0' });
   const [stockAction, setStockAction] = useState<StockAction>(null);
@@ -42,6 +42,8 @@ export default function ProductDetailPage() {
         imageUrl: product.imageUrl ?? '',
         unitPrice: product.unitPrice,
         wholesalePrice: product.wholesalePrice,
+        costPrice: product.costPrice ?? '',
+        barcode: product.barcode ?? '',
         minStockLevel: String(product.minStockLevel)
       });
     }
@@ -143,7 +145,9 @@ export default function ProductDetailPage() {
             </span>
           )}
         </div>
-        <p className="text-sm text-muted">{product.sku} · {product.totalStock} units in stock</p>
+        <p className="text-sm text-muted">
+          {product.sku}{product.barcode ? ` · ${product.barcode}` : ''} · {product.totalStock} units in stock
+        </p>
       </div>
 
       {notice && <p className="rounded bg-tint-ok px-4 py-3 text-sm font-medium text-accent-text">{notice}</p>}
@@ -256,7 +260,11 @@ export default function ProductDetailPage() {
           e.preventDefault();
           setNotice(null);
           setFormError(null);
-          const parsed = updateProductSchema.safeParse(form);
+          // Products created before cost tracking have no cost yet; leaving the
+          // field empty keeps it that way instead of failing validation.
+          const { costPrice, ...rest } = form;
+          if (!costPrice.trim() && product.costPrice) { setFormError('Cost price is required.'); return; }
+          const parsed = updateProductSchema.safeParse(costPrice.trim() ? form : rest);
           if (!parsed.success) { setFormError(parsed.error.issues[0]?.message ?? 'Check the form.'); return; }
           updateMutation.mutate(parsed.data);
         }}
@@ -279,7 +287,13 @@ export default function ProductDetailPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-3 gap-3">
+          <div className="space-y-1.5">
+            <label htmlFor="p-cost" className="block text-sm font-medium text-ink">
+              Cost <span className="font-normal text-faint">({product.costPrice ? formatMoney(product.costPrice) : 'not set'})</span>
+            </label>
+            <input id="p-cost" inputMode="decimal" className="field" value={form.costPrice} onChange={(e) => setForm((f) => ({ ...f, costPrice: e.target.value }))} />
+          </div>
           <div className="space-y-1.5">
             <label htmlFor="p-unit" className="block text-sm font-medium text-ink">
               Unit price <span className="font-normal text-faint">({formatMoney(product.unitPrice)})</span>
@@ -292,6 +306,13 @@ export default function ProductDetailPage() {
             </label>
             <input id="p-whole" inputMode="decimal" className="field" value={form.wholesalePrice} onChange={(e) => setForm((f) => ({ ...f, wholesalePrice: e.target.value }))} />
           </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="p-barcode" className="block text-sm font-medium text-ink">
+            Barcode <span className="font-normal text-faint">(optional)</span>
+          </label>
+          <input id="p-barcode" className="field" autoComplete="off" value={form.barcode} onChange={(e) => setForm((f) => ({ ...f, barcode: e.target.value }))} />
         </div>
 
         <div className="space-y-1.5">

@@ -3,6 +3,7 @@ import { prisma } from './prisma';
 import { ApiError } from './authz';
 import { toMoneyString } from './money';
 import { stockStatus, type StockStatus } from './stock';
+import type { CostVisibility } from './products';
 
 export const VARIANT_WITH_PRODUCT = {
   product: true
@@ -24,11 +25,17 @@ export type SerializedInventoryRow = {
   imageUrl: string | null;
   unitPrice: string;
   wholesalePrice: string;
+  /** Present only for admins. */
+  costPrice?: string | null;
+  barcode: string | null;
   minStockLevel: number;
   productStatus: 'ACTIVE' | 'ARCHIVED';
 };
 
-export function serializeInventoryRow(variant: VariantWithProduct): SerializedInventoryRow {
+export function serializeInventoryRow(
+  variant: VariantWithProduct,
+  { includeCost }: CostVisibility
+): SerializedInventoryRow {
   return {
     variantId: variant.id,
     variantLabel: variant.variantLabel,
@@ -41,6 +48,13 @@ export function serializeInventoryRow(variant: VariantWithProduct): SerializedIn
     imageUrl: variant.product.imageUrl,
     unitPrice: toMoneyString(variant.product.unitPrice),
     wholesalePrice: toMoneyString(variant.product.wholesalePrice),
+    ...(includeCost
+      ? {
+          costPrice:
+            variant.product.costPrice === null ? null : toMoneyString(variant.product.costPrice)
+        }
+      : {}),
+    barcode: variant.product.barcode,
     minStockLevel: variant.product.minStockLevel,
     productStatus: variant.product.status
   };

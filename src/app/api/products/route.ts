@@ -2,8 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { logActivity } from '@/lib/activity';
+import { toMoneyString } from '@/lib/money';
 import { requireSession, requireAdmin, handleRouteError, ApiError } from '@/lib/authz';
-import { PRODUCT_INCLUDE, serializeProduct } from '@/lib/products';
+import {
+  PRODUCT_INCLUDE,
+  serializeProduct,
+  costVisibility,
+  assertBarcodeFree,
+  uniqueConflictFromPrismaError
+} from '@/lib/products';
 import { createProductSchema } from '@/lib/schemas/product';
 
 export const dynamic = 'force-dynamic';
@@ -11,7 +18,7 @@ export const dynamic = 'force-dynamic';
 /** Readable by any signed-in user: employees need the catalogue to make a sale. */
 export async function GET(req: NextRequest) {
   try {
-    await requireSession();
+    const session = await requireSession();
 
     const { searchParams } = req.nextUrl;
     const q = searchParams.get('q')?.trim();
@@ -40,13 +47,14 @@ export async function GET(req: NextRequest) {
       orderBy: { name: 'asc' }
     });
 
-    return NextResponse.json({ products: products.map(serializeProduct) });
+    return NextResponse.json({ products: products.map((p) => serializeProduct(p, costVisibility(session))) });
   } catch (err) {
     return handleRouteError(err);
   }
 }
 
 export async function POST(req: NextRequest) {
+  let barcode: string | null | undefined;
   try {
     const admin = await requireAdmin();
 
@@ -54,8 +62,11 @@ export async function POST(req: NextRequest) {
       throw ApiError.badRequest('Request body must be valid JSON.');
     });
     const data = createProductSchema.parse(body);
+    barcode = data.barcode;
 
     const product = await prisma.$transaction(async (tx) => {
+      await assertBarcodeFree(tx, data.barcode);
+
       const created = await tx.product.create({
         data: {
           name: data.name,
@@ -65,6 +76,8 @@ export async function POST(req: NextRequest) {
           imageUrl: data.imageUrl?.trim() ? data.imageUrl.trim() : null,
           unitPrice: new Prisma.Decimal(data.unitPrice),
           wholesalePrice: new Prisma.Decimal(data.wholesalePrice),
+          costPrice: new Prisma.Decimal(data.costPrice),
+          barcode: data.barcode ?? null,
           minStockLevel: data.minStockLevel
         },
         include: PRODUCT_INCLUDE
@@ -77,7 +90,7 @@ export async function POST(req: NextRequest) {
           module: 'products',
           objectType: 'Product',
           objectId: created.id,
-          summary: `Created product ${created.name} (${created.sku})`
+          summary: `Created product ${created.name} (${created.sku}) — unit ${toMoneyString(created.unitPrice)}, wholesale ${toMoneyString(created.wholesalePrice)}, cost ${created.costPrice ? toMoneyString(created.costPrice) : 'none'}${created.barcode ? `, barcode ${created.barcode}` : ''}`
         },
         tx
       );
@@ -85,11 +98,9 @@ export async function POST(req: NextRequest) {
       return created;
     });
 
-    return NextResponse.json({ product: serializeProduct(product) }, { status: 201 });
+    return NextResponse.json({ product: serializeProduct(product, costVisibility(admin)) }, { status: 201 });
   } catch (err) {
-    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-      return handleRouteError(ApiError.conflict('A product with that SKU already exists.'));
-    }
-    return handleRouteError(err);
+    const conflict = await uniqueConflictFromPrismaError(err, barcode);
+    return handleRouteError(conflict ?? err);
   }
 }

@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { logActivity } from '@/lib/activity';
 import { requireAdmin, handleRouteError, ApiError } from '@/lib/authz';
-import { PRODUCT_INCLUDE, loadProduct, serializeProduct } from '@/lib/products';
+import { PRODUCT_INCLUDE, loadProduct, serializeProduct, costVisibility } from '@/lib/products';
 import { createVariantSchema } from '@/lib/schemas/product';
 
 export const dynamic = 'force-dynamic';
@@ -61,7 +61,7 @@ export async function POST(req: NextRequest, { params }: Params) {
       return tx.product.findUniqueOrThrow({ where: { id: product.id }, include: PRODUCT_INCLUDE });
     });
 
-    return NextResponse.json({ product: serializeProduct(updated) }, { status: 201 });
+    return NextResponse.json({ product: serializeProduct(updated, costVisibility(admin)) }, { status: 201 });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
       return handleRouteError(ApiError.conflict('That variant already exists for this product.'));

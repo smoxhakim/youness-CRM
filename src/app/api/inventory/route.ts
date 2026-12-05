@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { costVisibility } from '@/lib/products';
 import { prisma } from '@/lib/prisma';
 import { requireSession, handleRouteError } from '@/lib/authz';
 import { VARIANT_WITH_PRODUCT, serializeInventoryRow } from '@/lib/inventory';
@@ -8,7 +9,7 @@ export const dynamic = 'force-dynamic';
 /** Readable by any signed-in user; employees need stock levels to sell. */
 export async function GET(req: NextRequest) {
   try {
-    await requireSession();
+    const session = await requireSession();
 
     const { searchParams } = req.nextUrl;
     const lowStockOnly = searchParams.get('lowStock') === 'true';
@@ -20,7 +21,7 @@ export async function GET(req: NextRequest) {
       orderBy: [{ product: { name: 'asc' } }, { variantLabel: 'asc' }]
     });
 
-    const rows = variants.map(serializeInventoryRow);
+    const rows = variants.map((v) => serializeInventoryRow(v, costVisibility(session)));
 
     // Low stock compares two columns (currentStock vs the product's
     // minStockLevel), which Prisma cannot express in a where clause. Filtering

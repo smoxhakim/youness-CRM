@@ -40,9 +40,9 @@ only `DATABASE_URL` differs between environments.
 | `npm run db:down` | Stop it |
 | `npm run db:studio` | Browse the data in Prisma Studio |
 
-`NEXTAUTH_URL` must match the origin the app is served from. `next dev` uses
-:3000; if that port is busy Next falls back to :3001 and login will fail until
-you update `NEXTAUTH_URL` to match (or free :3000).
+`NEXTAUTH_URL` must match the origin the app is served from. `npm run dev`
+uses :3000. These two must always agree: the auth cookie is issued for that
+exact origin, so a mismatch makes login fail silently with no error.
 
 ## Going live with a pilot
 

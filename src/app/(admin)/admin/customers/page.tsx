@@ -21,8 +21,8 @@ export default function CustomersPage() {
     <main className="mx-auto max-w-5xl space-y-4 p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">Customers</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-xl font-bold tracking-tight text-ink">Customers</h1>
+          <p className="mt-1 text-sm text-muted">
             {isPending ? 'Loading…' : `${customers.length} ${customers.length === 1 ? 'customer' : 'customers'}`}
           </p>
         </div>
@@ -38,12 +38,12 @@ export default function CustomersPage() {
       />
 
       {error && (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error.message}</p>
+        <p role="alert" className="rounded bg-tint-out px-4 py-3 text-sm font-medium text-danger-text">{error.message}</p>
       )}
 
       {!isPending && customers.length === 0 && !error && (
         <div className="card text-center">
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted">
             {q ? 'No customers match that search.' : 'No customers yet. Add one, or create one during a sale.'}
           </p>
         </div>
@@ -52,21 +52,21 @@ export default function CustomersPage() {
       <ul className="list-grid">
         {customers.map((customer) => (
           <li key={customer.id}>
-            <Link href={`/admin/customers/${customer.id}`} className="card flex items-start justify-between gap-3 transition hover:border-brand-300">
+            <Link href={`/admin/customers/${customer.id}`} className="card flex items-start justify-between gap-3 transition hover:border-accent">
               <div className="min-w-0">
-                <p className="truncate font-semibold text-slate-900">{customer.name}</p>
+                <p className="truncate font-semibold text-ink">{customer.name}</p>
                 {customer.businessName && (
-                  <p className="truncate text-sm text-slate-600">{customer.businessName}</p>
+                  <p className="truncate text-sm text-muted">{customer.businessName}</p>
                 )}
-                <p className="truncate text-sm text-slate-500">
+                <p className="truncate text-sm text-muted">
                   {customer.phone}{customer.city ? ` · ${customer.city}` : ''}
                 </p>
               </div>
               <div className="shrink-0 text-right">
-                <p className="font-semibold tabular-nums text-slate-900">
+                <p className="font-semibold tabular-nums text-ink">
                   {formatMoney(customer.totalPurchases)}
                 </p>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-faint">
                   {customer.lastPurchaseAt
                     ? new Date(customer.lastPurchaseAt).toLocaleDateString()
                     : 'No purchases yet'}

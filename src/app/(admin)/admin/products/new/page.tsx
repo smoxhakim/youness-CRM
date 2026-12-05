@@ -47,11 +47,11 @@ export default function NewProductPage() {
   return (
     <main className="mx-auto max-w-lg space-y-4 p-4">
       <div>
-        <Link href="/admin/products" className="text-sm font-medium text-brand-600">
+        <Link href="/admin/products" className="text-sm font-medium text-accent-text">
           ← Products
         </Link>
-        <h1 className="mt-2 text-xl font-bold tracking-tight text-slate-900">New product</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="mt-2 text-xl font-bold tracking-tight text-ink">New product</h1>
+        <p className="mt-1 text-sm text-muted">
           Add sizes and colours as variants on the next screen.
         </p>
       </div>
@@ -71,45 +71,45 @@ export default function NewProductPage() {
         }}
       >
         <div className="space-y-1.5">
-          <label htmlFor="name" className="block text-sm font-medium text-slate-700">Name</label>
+          <label htmlFor="name" className="block text-sm font-medium text-ink">Name</label>
           <input id="name" className="field" value={form.name} onChange={set('name')} required />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <label htmlFor="sku" className="block text-sm font-medium text-slate-700">SKU</label>
+            <label htmlFor="sku" className="block text-sm font-medium text-ink">SKU</label>
             <input id="sku" className="field" value={form.sku} onChange={set('sku')} required />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="category" className="block text-sm font-medium text-slate-700">Category</label>
+            <label htmlFor="category" className="block text-sm font-medium text-ink">Category</label>
             <input id="category" className="field" value={form.category} onChange={set('category')} required />
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <label htmlFor="unitPrice" className="block text-sm font-medium text-slate-700">Unit price</label>
+            <label htmlFor="unitPrice" className="block text-sm font-medium text-ink">Unit price</label>
             <input id="unitPrice" inputMode="decimal" className="field" placeholder="50" value={form.unitPrice} onChange={set('unitPrice')} required />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="wholesalePrice" className="block text-sm font-medium text-slate-700">Wholesale price</label>
+            <label htmlFor="wholesalePrice" className="block text-sm font-medium text-ink">Wholesale price</label>
             <input id="wholesalePrice" inputMode="decimal" className="field" placeholder="30" value={form.wholesalePrice} onChange={set('wholesalePrice')} required />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="minStockLevel" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="minStockLevel" className="block text-sm font-medium text-ink">
             Low-stock threshold
           </label>
           <input id="minStockLevel" inputMode="numeric" className="field" value={form.minStockLevel} onChange={set('minStockLevel')} />
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-faint">
             A variant at or below this count is flagged as low stock.
           </p>
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="description" className="block text-sm font-medium text-slate-700">
-            Description <span className="font-normal text-slate-400">(optional)</span>
+          <label htmlFor="description" className="block text-sm font-medium text-ink">
+            Description <span className="font-normal text-faint">(optional)</span>
           </label>
           <textarea id="description" rows={3} className="field py-2" value={form.description} onChange={set('description')} />
         </div>
@@ -121,7 +121,7 @@ export default function NewProductPage() {
         />
 
         {errorMessage && (
-          <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+          <p role="alert" className="rounded bg-tint-out px-4 py-3 text-sm font-medium text-danger-text">
             {errorMessage}
           </p>
         )}

@@ -48,25 +48,25 @@ export default function NewEmployeePage() {
   return (
     <main className="mx-auto max-w-lg space-y-4 p-4">
       <div>
-        <Link href="/admin/employees" className="text-sm font-medium text-brand-600">
+        <Link href="/admin/employees" className="text-sm font-medium text-accent-text">
           ← Employees
         </Link>
-        <h1 className="mt-2 text-xl font-bold tracking-tight text-slate-900">New employee</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <h1 className="mt-2 text-xl font-bold tracking-tight text-ink">New employee</h1>
+        <p className="mt-1 text-sm text-muted">
           You set the password and pass it to them. There is no self-signup.
         </p>
       </div>
 
       <form onSubmit={onSubmit} className="card space-y-4" noValidate>
         <div className="space-y-1.5">
-          <label htmlFor="name" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="name" className="block text-sm font-medium text-ink">
             Full name
           </label>
           <input id="name" className="field" value={form.name} onChange={set('name')} required />
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="email" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="email" className="block text-sm font-medium text-ink">
             Email
           </label>
           <input
@@ -82,8 +82,8 @@ export default function NewEmployeePage() {
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="phone" className="block text-sm font-medium text-slate-700">
-            Phone <span className="font-normal text-slate-400">(optional)</span>
+          <label htmlFor="phone" className="block text-sm font-medium text-ink">
+            Phone <span className="font-normal text-faint">(optional)</span>
           </label>
           <input
             id="phone"
@@ -96,7 +96,7 @@ export default function NewEmployeePage() {
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="password" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="password" className="block text-sm font-medium text-ink">
             Password
           </label>
           <input
@@ -108,13 +108,13 @@ export default function NewEmployeePage() {
             onChange={set('password')}
             required
           />
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-faint">
             At least {MIN_PASSWORD_LENGTH} characters. Shown in plain text so you can copy it.
           </p>
         </div>
 
         {errorMessage && (
-          <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+          <p role="alert" className="rounded bg-tint-out px-4 py-3 text-sm font-medium text-danger-text">
             {errorMessage}
           </p>
         )}

@@ -80,16 +80,16 @@ export default function EmployeeDetailPage() {
     null;
 
   if (employeeQuery.isPending) {
-    return <main className="mx-auto max-w-lg p-4 text-sm text-slate-500">Loading…</main>;
+    return <main className="mx-auto max-w-lg p-4 text-sm text-muted">Loading…</main>;
   }
 
   if (!employee) {
     return (
       <main className="mx-auto max-w-lg space-y-3 p-4">
-        <Link href="/admin/employees" className="text-sm font-medium text-brand-600">
+        <Link href="/admin/employees" className="text-sm font-medium text-accent-text">
           ← Employees
         </Link>
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+        <p role="alert" className="rounded bg-tint-out px-4 py-3 text-sm font-medium text-danger-text">
           {employeeQuery.error?.message ?? 'Employee not found.'}
         </p>
       </main>
@@ -101,11 +101,11 @@ export default function EmployeeDetailPage() {
   return (
     <main className="mx-auto max-w-lg space-y-4 p-4">
       <div>
-        <Link href="/admin/employees" className="text-sm font-medium text-brand-600">
+        <Link href="/admin/employees" className="text-sm font-medium text-accent-text">
           ← Employees
         </Link>
         <div className="mt-2 flex items-center justify-between gap-3">
-          <h1 className="truncate text-xl font-bold tracking-tight text-slate-900">
+          <h1 className="truncate text-xl font-bold tracking-tight text-ink">
             {employee.name}
           </h1>
           <StatusBadge status={employee.status} />
@@ -113,12 +113,12 @@ export default function EmployeeDetailPage() {
       </div>
 
       {notice && (
-        <p className="rounded-xl bg-green-50 px-4 py-3 text-sm font-medium text-green-700">
+        <p className="rounded bg-tint-ok px-4 py-3 text-sm font-medium text-accent-text">
           {notice}
         </p>
       )}
       {activeError && (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+        <p role="alert" className="rounded bg-tint-out px-4 py-3 text-sm font-medium text-danger-text">
           {activeError}
         </p>
       )}
@@ -138,10 +138,10 @@ export default function EmployeeDetailPage() {
           updateMutation.mutate(parsed.data);
         }}
       >
-        <h2 className="font-semibold text-slate-900">Details</h2>
+        <h2 className="font-semibold text-ink">Details</h2>
 
         <div className="space-y-1.5">
-          <label htmlFor="name" className="block text-sm font-medium text-slate-700">Name</label>
+          <label htmlFor="name" className="block text-sm font-medium text-ink">Name</label>
           <input
             id="name"
             className="field"
@@ -151,7 +151,7 @@ export default function EmployeeDetailPage() {
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="email" className="block text-sm font-medium text-slate-700">Email</label>
+          <label htmlFor="email" className="block text-sm font-medium text-ink">Email</label>
           <input
             id="email"
             type="email"
@@ -163,7 +163,7 @@ export default function EmployeeDetailPage() {
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="phone" className="block text-sm font-medium text-slate-700">Phone</label>
+          <label htmlFor="phone" className="block text-sm font-medium text-ink">Phone</label>
           <input
             id="phone"
             type="tel"
@@ -192,7 +192,7 @@ export default function EmployeeDetailPage() {
           passwordMutation.mutate(newPassword);
         }}
       >
-        <h2 className="font-semibold text-slate-900">Reset password</h2>
+        <h2 className="font-semibold text-ink">Reset password</h2>
         <input
           type="text"
           autoComplete="off"
@@ -201,7 +201,7 @@ export default function EmployeeDetailPage() {
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
         />
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-faint">
           Does not end sessions they already have. To cut access now, deactivate the account.
         </p>
         <button type="submit" disabled={passwordMutation.isPending} className="btn-secondary w-full">
@@ -210,8 +210,8 @@ export default function EmployeeDetailPage() {
       </form>
 
       <section className="card space-y-3">
-        <h2 className="font-semibold text-slate-900">Account status</h2>
-        <p className="text-sm text-slate-500">
+        <h2 className="font-semibold text-ink">Account status</h2>
+        <p className="text-sm text-muted">
           {isActive
             ? 'Deactivating blocks sign-in immediately and ends any session they already have. Their sales, invoices and stock history stay intact.'
             : 'This account cannot sign in. Their historical records are unchanged.'}
@@ -226,7 +226,7 @@ export default function EmployeeDetailPage() {
           }}
           className={
             isActive
-              ? 'touch-target w-full rounded-xl border border-red-200 bg-red-50 px-5 font-semibold text-red-700 transition hover:bg-red-100'
+              ? 'touch-target w-full rounded border border-danger-text bg-tint-out px-5 font-semibold text-danger-text transition hover:bg-tint-out'
               : 'btn-primary w-full'
           }
         >

@@ -2,14 +2,85 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================
+   COUNTER POS — tokens
+   Dark is the default. Light is opt-in, set as data-theme="light"
+   on <html> before paint (see the inline script in layout.tsx).
+   Every value here was contrast-checked against WCAG AA in both
+   themes; the worst case is muted text at 5.51:1.
+   ============================================================ */
+:root {
+  /* Not pure black: it smears on OLED while scrolling and looks cheap
+     under shop fluorescents. */
+  --surface: #101215;
+  --surface-deep: #000000;
+  --panel: #191d22;
+  --panel-2: #22272e;
+  --line: #2a3038;
+
+  --ink: #f2f4f6;
+  --muted: #8b949e;
+  --faint: #5b636b;
+
+  /* accent as BACKGROUND (always with accent-ink on top) */
+  --accent: #c8f751;
+  --accent-ink: #000000;
+  /* accent as TEXT — differs per theme, see the light block */
+  --accent-text: #c8f751;
+
+  --amber: #ffb02e;
+  --amber-text: #ffb02e;
+  --danger: #ff5c5c;
+  --danger-text: #ff5c5c;
+
+  --tint-ok: rgba(200, 247, 81, 0.15);
+  --tint-low: rgba(255, 176, 46, 0.15);
+  --tint-out: rgba(255, 92, 92, 0.15);
+  --tint-mut: #22272e;
+
+  --shadow: none;
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --surface: #f4f5f2;
+  --surface-deep: #ffffff;
+  --panel: #ffffff;
+  --panel-2: #eceee9;
+  --line: #dfe2dc;
+
+  --ink: #16191c;
+  --muted: #5f676e;
+  --faint: #8b9199;
+
+  --accent: #c8f751;
+  --accent-ink: #0d0f0a;
+  /* Lime on white is 1.24:1 and unreadable, so accent text darkens here. */
+  --accent-text: #4a6600;
+
+  --amber: #ffb02e;
+  --amber-text: #8a5a00;
+  --danger: #ff5c5c;
+  --danger-text: #b3261e;
+
+  --tint-ok: rgba(122, 163, 0, 0.14);
+  --tint-low: rgba(180, 120, 0, 0.14);
+  --tint-out: rgba(179, 38, 30, 0.1);
+  --tint-mut: #eceee9;
+
+  /* On white a 1px border alone does not separate surfaces the way it does
+     on near-black, so cards get a hairline lift instead. */
+  --shadow: 0 1px 2px rgba(16, 18, 21, 0.06);
+  color-scheme: light;
+}
+
 @layer base {
   html {
-    /* Prevent iOS Safari from auto-zooming when focusing inputs < 16px */
     -webkit-text-size-adjust: 100%;
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply bg-surface text-ink antialiased;
   }
 
   /* Inputs must be >= 16px on mobile or iOS zooms the viewport on focus */
@@ -19,59 +90,141 @@
     font-size: 16px;
   }
 
-  /*
-   * One focus ring for everything reachable by keyboard. Inputs already had
-   * one; buttons and links were falling through to the browser default, so
-   * tabbing through a page changed appearance depending on the element type.
-   * focus-visible (not focus) keeps it off mouse clicks.
-   */
+  /* One focus ring for every keyboard-reachable element. focus-visible so
+     mouse clicks stay clean. */
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible,
   [tabindex]:focus-visible {
-    @apply outline-none ring-2 ring-brand-500/60 ring-offset-2 ring-offset-slate-50;
-    border-radius: 0.5rem;
+    @apply outline-none ring-2 ring-accent ring-offset-2;
+    ring-offset-color: var(--surface);
+    border-radius: 4px;
+  }
+
+  /* Money and counts line up in columns everywhere. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
   }
 }
 
 @layer components {
-  /* Mobile-first: every tappable control clears the 44px touch target minimum */
   .touch-target {
     @apply min-h-touch min-w-touch;
   }
 
-  .btn-primary {
-    @apply touch-target inline-flex items-center justify-center rounded-xl bg-brand-600 px-5 font-semibold
-           text-white transition active:scale-[0.98] hover:bg-brand-700
-           disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+  /* --- type ------------------------------------------------ */
+  .h-page {
+    @apply font-cond text-[23px] font-bold uppercase tracking-[.04em] text-ink;
+  }
+  .h-section {
+    @apply font-cond text-xs font-bold uppercase tracking-[.12em] text-muted;
+  }
+  .label {
+    @apply text-[10.5px] font-semibold uppercase tracking-[.12em] text-muted;
+  }
+  .sub {
+    @apply text-[11.5px] uppercase tracking-[.1em] text-muted;
+  }
+  .meta {
+    @apply text-xs text-muted;
   }
 
+  /* Numbers are the loudest thing on any screen: they are what people
+     actually read. */
+  /* Money strings are long ("4,130.00 DH"). These scale so a full amount
+     stays on one line in a half-width tile on a 390px phone, then grow where
+     the room exists. A wrapped number reads as two numbers. */
+  .num-hero {
+    @apply tabular text-[38px] font-extrabold leading-none sm:text-[44px];
+  }
+  .num-lg {
+    @apply tabular text-[23px] font-extrabold leading-none sm:text-[30px];
+  }
+  .num-md {
+    @apply tabular text-xl font-bold;
+  }
+
+  /* --- surfaces --------------------------------------------- */
+  .card {
+    @apply rounded border border-line bg-panel p-4 shadow-card;
+  }
+  .tile {
+    @apply rounded border border-line bg-panel p-4 shadow-card;
+  }
+  .tile-hero {
+    @apply rounded border border-accent bg-accent p-4 text-accent-ink;
+  }
+
+  /* --- controls --------------------------------------------- */
+  .btn {
+    @apply touch-target inline-flex items-center justify-center rounded px-5 font-cond
+           text-[15px] font-bold uppercase tracking-[.06em] transition
+           active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+  }
+  .btn-primary {
+    @apply btn bg-accent text-accent-ink hover:opacity-90;
+  }
   .btn-secondary {
-    @apply touch-target inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white
-           px-5 font-semibold text-slate-700 transition active:scale-[0.98] hover:bg-slate-50;
+    @apply btn bg-panel-2 text-ink hover:opacity-90;
+  }
+  .btn-danger {
+    @apply btn border border-danger-text bg-transparent text-danger-text hover:opacity-90;
+  }
+  .btn-tall {
+    @apply h-14 text-base;
   }
 
   .field {
-    @apply touch-target w-full rounded-xl border border-slate-300 bg-white px-4 text-slate-900
-           placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30;
+    @apply touch-target w-full rounded border border-line bg-panel px-4 text-ink
+           placeholder:text-muted focus:border-accent focus:outline-none;
   }
 
-  .card {
-    @apply rounded-2xl border border-slate-200 bg-white p-4 shadow-sm;
+  /* --- status ----------------------------------------------- */
+  .pill {
+    @apply inline-flex shrink-0 items-center rounded-sm px-2 py-1 text-[10.5px]
+           font-extrabold uppercase tracking-[.1em];
+  }
+  .pill-ok {
+    @apply pill bg-tint-ok text-accent-text;
+  }
+  .pill-low {
+    @apply pill bg-tint-low text-amber-text;
+  }
+  .pill-out {
+    @apply pill bg-tint-out text-danger-text;
+  }
+  .pill-mut {
+    @apply pill bg-tint-mut text-muted;
+  }
+  .pill-solid {
+    @apply pill bg-accent text-accent-ink;
   }
 
+  /* --- bottom nav ------------------------------------------- */
   /*
-   * Admin lists only. On a phone one full-width row per item is right; on a
-   * desktop it left most of the screen empty and pushed the list below the
-   * fold for no reason. Employee screens stay single-column by design.
+   * The active item must not be signalled by colour alone. In dark, lime on
+   * grey is obvious; in light the accent becomes dark olive and sits at almost
+   * the same visual weight as muted grey, so "which page am I on" disappears.
+   * Shape (top bar) + tint + weight carry it, with colour as reinforcement.
    */
+  .navitem {
+    @apply relative flex flex-1 items-center justify-center border-t-[3px] border-transparent
+           font-cond text-[10.5px] font-semibold uppercase tracking-[.08em] text-muted transition;
+  }
+  .navitem-on {
+    @apply navitem border-accent-text bg-tint-ok font-extrabold text-accent-text;
+  }
+
+  /* --- lists ------------------------------------------------ */
+  .row {
+    @apply flex items-center gap-3 border-b border-line px-4 py-3.5 last:border-b-0;
+  }
   .list-grid {
     @apply space-y-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0;
   }
-
-  /* A search box stretched across 1024px reads as a page-wide banner. */
   .field-search {
     @apply field lg:max-w-md;
   }

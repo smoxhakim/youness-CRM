@@ -27,7 +27,9 @@ const EMPLOYEE_ONLY_ROUTES: Array<{ match: RegExp; redirect: (pathname: string) 
   // Keep the record they were looking at, just show it in the admin view.
   { match: /^\/sales(\/.*)?$/, redirect: (pathname) => `/admin${pathname}` },
   { match: /^\/products(\/.*)?$/, redirect: (pathname) => `/admin${pathname}` },
-  { match: /^\/(home|new-sale|profile)$/, redirect: () => '/admin' }
+  // The sale flow itself is shared: admins sell from /admin/new-sale.
+  { match: /^\/new-sale$/, redirect: () => '/admin/new-sale' },
+  { match: /^\/(home|profile)$/, redirect: () => '/admin' }
 ];
 
 function jsonError(status: number, code: string, message: string) {

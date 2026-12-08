@@ -70,11 +70,16 @@ export default function AdminDashboardPage() {
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 p-4">
-      <div>
-        <h1 className="h-page">Dashboard</h1>
-        <p className="mt-1 text-sm text-muted">
-          Today, plus the last {s?.windowDays ?? 30} days.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="h-page">Dashboard</h1>
+          <p className="mt-1 text-sm text-muted">
+            Today, plus the last {s?.windowDays ?? 30} days.
+          </p>
+        </div>
+        <Link href="/admin/new-sale" className="btn-primary">
+          New sale
+        </Link>
       </div>
 
       {error && (

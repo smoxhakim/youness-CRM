@@ -37,9 +37,10 @@ export async function GET(req: NextRequest, { params }: Params) {
         'Content-Type': 'application/pdf',
         'Content-Length': String(pdf.length),
         'Content-Disposition': `${disposition}; filename="${invoiceNumber}.pdf"`,
-        // Invoices are immutable once issued, but they are also private, so the
-        // cache must stay in the user's own browser.
-        'Cache-Control': 'private, max-age=3600'
+        // Never cached, not even in the browser. The shop shares devices: a
+        // cached copy would be served to the next person who signs in on the
+        // same browser without ever reaching the ownership check above.
+        'Cache-Control': 'private, no-store'
       }
     });
   } catch (err) {

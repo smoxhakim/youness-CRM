@@ -1,30 +1,15 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch, type Customer, type Product, type Variant } from '@/lib/apiClient';
 import { formatMoney } from '@/lib/money';
 import { createCustomerSchema } from '@/lib/schemas/customer';
 import { ScanToCartButton } from '@/components/scan-sale';
+import { SwitchSaleTypeDialog, priceFor, useSaleCart, type CartLine, type SaleType } from '@/components/sale-cart';
 
 type SaleStep = 'TYPE' | 'PRODUCTS' | 'CUSTOMER' | 'REVIEW' | 'DONE';
-type SaleType = 'UNIT' | 'WHOLESALE';
-
-type CartLine = {
-  variantId: string;
-  variantLabel: string;
-  productId: string;
-  productName: string;
-  unitPrice: string;
-  quantity: number;
-  availableStock: number;
-};
-
-/** The price the server will apply, mirrored here so the employee sees the real figure. */
-function priceFor(product: Product, saleType: SaleType) {
-  return saleType === 'WHOLESALE' ? product.wholesalePrice : product.unitPrice;
-}
 
 function lineTotal(line: CartLine) {
   return (Number(line.unitPrice) * line.quantity).toFixed(2);
@@ -35,23 +20,48 @@ function lineTotal(line: CartLine) {
  * screen (/admin/new-sale). Only the link to the finished sale differs, so it
  * opens inside the shell the seller is already in. Who the sale belongs to is
  * never decided here: /api/sales takes it from the session.
+ *
+ * The cart is the shared one from SaleCartProvider, so items added from the
+ * product showcase are already here. `/new-sale?step=cart` (the showcase's
+ * "View cart") opens straight on the cart.
  */
 export function NewSaleFlow({ salesBasePath }: { salesBasePath: string }) {
   const queryClient = useQueryClient();
 
+  const shared = useSaleCart();
+  const { saleType, lines: cart } = shared;
+
   const [step, setStep] = useState<SaleStep>('TYPE');
-  const [saleType, setSaleType] = useState<SaleType | null>(null);
-  const [cart, setCart] = useState<CartLine[]>([]);
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [completedSaleId, setCompletedSaleId] = useState<string | null>(null);
   const [completedInvoice, setCompletedInvoice] = useState<string | null>(null);
+  // The cart is cleared once the sale commits, so the receipt keeps its own copy.
+  const [completed, setCompleted] = useState<{ total: string; unitCount: number } | null>(null);
+  const [pendingType, setPendingType] = useState<SaleType | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [focusCart, setFocusCart] = useState(false);
 
-  const cartTotal = useMemo(
-    () => cart.reduce((sum, line) => sum + Number(line.unitPrice) * line.quantity, 0).toFixed(2),
-    [cart]
-  );
-  const unitCount = useMemo(() => cart.reduce((sum, l) => sum + l.quantity, 0), [cart]);
+  const cartTotal = completed?.total ?? shared.total;
+  const unitCount = completed?.unitCount ?? shared.unitCount;
+
+  // A cart that already holds items (from the showcase, or restored after a
+  // reload) skips the type question, once. Back still reaches it.
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (resumed.current || step !== 'TYPE' || !saleType || cart.length === 0) return;
+    resumed.current = true;
+    setFocusCart(new URLSearchParams(window.location.search).get('step') === 'cart');
+    setStep('PRODUCTS');
+  }, [step, saleType, cart.length]);
+
+  function chooseType(next: SaleType) {
+    if (cart.length > 0 && saleType && saleType !== next) {
+      setPendingType(next);
+      return;
+    }
+    shared.setSaleType(next);
+    setStep('PRODUCTS');
+  }
 
   const saleMutation = useMutation({
     mutationFn: () =>
@@ -65,6 +75,8 @@ export function NewSaleFlow({ salesBasePath }: { salesBasePath: string }) {
         })
       }),
     onSuccess: async ({ sale }) => {
+      setCompleted({ total: shared.total, unitCount: shared.unitCount });
+      shared.clear();
       setCompletedSaleId(sale.id);
       setCompletedInvoice(sale.invoice?.invoiceNumber ?? null);
       setStep('DONE');
@@ -84,8 +96,8 @@ export function NewSaleFlow({ salesBasePath }: { salesBasePath: string }) {
 
   function reset() {
     setStep('TYPE');
-    setSaleType(null);
-    setCart([]);
+    shared.clear();
+    setCompleted(null);
     setCustomer(null);
     setCompletedSaleId(null);
     setCompletedInvoice(null);
@@ -115,7 +127,7 @@ export function NewSaleFlow({ salesBasePath }: { salesBasePath: string }) {
           <div className="grid gap-3">
             <button
               type="button"
-              onClick={() => { setSaleType('UNIT'); setStep('PRODUCTS'); }}
+              onClick={() => chooseType('UNIT')}
               className="card flex h-24 flex-col items-start justify-center text-left transition active:scale-[0.99] hover:border-accent"
             >
               <span className="text-lg font-bold text-ink">Unit sale</span>
@@ -123,13 +135,25 @@ export function NewSaleFlow({ salesBasePath }: { salesBasePath: string }) {
             </button>
             <button
               type="button"
-              onClick={() => { setSaleType('WHOLESALE'); setStep('PRODUCTS'); }}
+              onClick={() => chooseType('WHOLESALE')}
               className="card flex h-24 flex-col items-start justify-center text-left transition active:scale-[0.99] hover:border-accent"
             >
               <span className="text-lg font-bold text-ink">Wholesale sale</span>
               <span className="text-sm text-muted">Bulk quantities, wholesale price</span>
             </button>
           </div>
+          {pendingType && (
+            <SwitchSaleTypeDialog
+              next={pendingType}
+              onCancel={() => setPendingType(null)}
+              onConfirm={() => {
+                shared.clear();
+                shared.setSaleType(pendingType);
+                setPendingType(null);
+                setStep('PRODUCTS');
+              }}
+            />
+          )}
         </section>
       )}
 
@@ -137,7 +161,9 @@ export function NewSaleFlow({ salesBasePath }: { salesBasePath: string }) {
         <ProductStep
           saleType={saleType}
           cart={cart}
-          setCart={setCart}
+          setCart={shared.setLines}
+          onAdd={(product, variant, quantity) => shared.add(product, variant, quantity, saleType)}
+          focusCart={focusCart}
           onBack={() => setStep('TYPE')}
           onNext={() => { setError(null); setStep('CUSTOMER'); }}
           cartTotal={cartTotal}
@@ -258,11 +284,13 @@ export function NewSaleFlow({ salesBasePath }: { salesBasePath: string }) {
 /* -------------------------------------------------------------------------- */
 
 function ProductStep({
-  saleType, cart, setCart, onBack, onNext, cartTotal, unitCount
+  saleType, cart, setCart, onAdd, focusCart, onBack, onNext, cartTotal, unitCount
 }: {
   saleType: SaleType;
   cart: CartLine[];
   setCart: React.Dispatch<React.SetStateAction<CartLine[]>>;
+  onAdd: (product: Product, variant: Variant, quantity: number) => void;
+  focusCart: boolean;
   onBack: () => void;
   onNext: () => void;
   cartTotal: string;
@@ -271,6 +299,10 @@ function ProductStep({
   const [q, setQ] = useState('');
   const [openProduct, setOpenProduct] = useState<Product | null>(null);
   const cartRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (focusCart) cartRef.current?.scrollIntoView({ block: 'start' });
+  }, [focusCart]);
 
   const { data, isPending } = useQuery({
     queryKey: ['products', q],
@@ -281,30 +313,8 @@ function ProductStep({
   const products = data?.products ?? [];
 
   function addToCart(product: Product, variant: Variant, quantity: number) {
-    setCart((prev) => {
-      const existing = prev.find((l) => l.variantId === variant.id);
-      // Combining rather than appending keeps the cart to one line per variant,
-      // which is also what the API requires.
-      if (existing) {
-        return prev.map((l) =>
-          l.variantId === variant.id
-            ? { ...l, quantity: Math.min(l.quantity + quantity, variant.currentStock) }
-            : l
-        );
-      }
-      return [
-        ...prev,
-        {
-          variantId: variant.id,
-          variantLabel: variant.variantLabel,
-          productId: product.id,
-          productName: product.name,
-          unitPrice: priceFor(product, saleType),
-          quantity,
-          availableStock: variant.currentStock
-        }
-      ];
-    });
+    // The shared cart combines lines per variant, which is what the API requires.
+    onAdd(product, variant, quantity);
     setOpenProduct(null);
   }
 

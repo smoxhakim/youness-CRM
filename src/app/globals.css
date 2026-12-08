@@ -228,4 +228,18 @@
   .field-search {
     @apply field lg:max-w-md;
   }
+
+  /* --- filters ---------------------------------------------- */
+  .chip {
+    @apply inline-flex min-h-[40px] shrink-0 items-center whitespace-nowrap rounded-full border border-line
+           bg-panel px-3.5 text-xs font-semibold text-muted transition;
+  }
+  .chip-on {
+    @apply border-accent bg-tint-ok text-accent-text;
+  }
+
+  /* Sits on top of the fixed bottom nav, including the phone's safe area. */
+  .above-nav {
+    bottom: calc(theme('spacing.nav') + env(safe-area-inset-bottom));
+  }
 }

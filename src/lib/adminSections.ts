@@ -15,11 +15,13 @@ export type AdminSection = {
 };
 
 export const ADMIN_SECTIONS: AdminSection[] = [
-  { href: '/admin', label: 'Dashboard', short: 'Home', bar: true },
+  // Home is the product showcase, where sales start; /admin/new-sale still
+  // works but has no tab of its own.
+  { href: '/admin', label: 'Home', short: 'Home', bar: true },
+  { href: '/admin/dashboard', label: 'Dashboard', short: 'Dashboard', bar: true },
   { href: '/admin/sales', label: 'Sales', short: 'Sales', bar: true },
   { href: '/admin/inventory', label: 'Inventory', short: 'Stock', bar: true },
-  { href: '/admin/invoices', label: 'Invoices', short: 'Invoices', bar: true },
-  { href: '/admin/new-sale', label: 'New sale', blurb: 'Ring up a unit or wholesale sale' },
+  { href: '/admin/invoices', label: 'Invoices', blurb: 'Every invoice, viewable and downloadable' },
   { href: '/admin/products', label: 'Products', blurb: 'Catalogue, variants, prices' },
   { href: '/admin/stock-movements', label: 'Movements', blurb: 'Every change, and who made it' },
   { href: '/admin/customers', label: 'Customers', blurb: 'Profiles and purchase history' },

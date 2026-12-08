@@ -132,7 +132,7 @@ function ScanToCartPanel({
           </div>
         ) : (
           product && (
-            <ScannedProduct
+            <VariantPicker
               product={product}
               saleType={saleType}
               inCartQty={inCartQty}
@@ -152,16 +152,23 @@ function ScanToCartPanel({
   );
 }
 
-function ScannedProduct({
+/**
+ * Product header, variant choice, quantity stepper and add button. Shared by
+ * the scan panel and the showcase's sell sheet. The stepper is capped at the
+ * variant's stock minus what the cart already holds.
+ */
+export function VariantPicker({
   product,
   saleType,
   inCartQty,
-  onAdd
+  onAdd,
+  addLabel = 'Add to cart'
 }: {
   product: Product;
   saleType: SaleType;
   inCartQty: (variantId: string) => number;
   onAdd: (variant: Variant, quantity: number) => void;
+  addLabel?: string;
 }) {
   // Stock still free to sell: what the server holds minus what this cart already takes.
   const free = (v: Variant) => Math.max(0, v.currentStock - inCartQty(v.id));
@@ -180,7 +187,7 @@ function ScannedProduct({
       <div className="flex items-start gap-3">
         {product.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={product.imageUrl} alt="" className="h-16 w-16 shrink-0 rounded object-cover" />
+          <img src={product.imageUrl} alt="" loading="lazy" decoding="async" className="h-16 w-16 shrink-0 rounded object-cover" />
         ) : (
           <div className="h-16 w-16 shrink-0 rounded bg-panel-2" />
         )}
@@ -257,6 +264,15 @@ function ScannedProduct({
                 </div>
               </div>
 
+              {selected && (
+                <div className="flex items-center justify-between border-t border-line pt-3">
+                  <span className="text-sm font-medium text-muted">Line total</span>
+                  <span className="text-lg font-bold tabular-nums text-ink">
+                    {formatMoney((Number(price) * qty).toFixed(2))}
+                  </span>
+                </div>
+              )}
+
               <button
                 type="button"
                 disabled={!selected || max === 0}
@@ -264,7 +280,7 @@ function ScannedProduct({
                 className="btn-primary h-14 w-full text-base disabled:opacity-50"
               >
                 {selected
-                  ? `Add to cart · ${formatMoney((Number(price) * qty).toFixed(2))}`
+                  ? `${addLabel} · ${formatMoney((Number(price) * qty).toFixed(2))}`
                   : 'Pick a variant'}
               </button>
             </>

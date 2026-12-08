@@ -10,7 +10,8 @@ export const dynamic = 'force-dynamic';
  * menu tells the owner something rather than being a list of links.
  */
 export default async function AdminMorePage() {
-  const [products, movements, customers, employees, activity] = await Promise.all([
+  const [invoices, products, movements, customers, employees, activity] = await Promise.all([
+    prisma.invoice.count(),
     prisma.product.count({ where: { status: 'ACTIVE' } }),
     prisma.stockMovement.count(),
     prisma.customer.count(),
@@ -19,6 +20,7 @@ export default async function AdminMorePage() {
   ]);
 
   const counts: Record<string, string> = {
+    '/admin/invoices': String(invoices),
     '/admin/products': String(products),
     '/admin/stock-movements': String(movements),
     '/admin/customers': String(customers),
